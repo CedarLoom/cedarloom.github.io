@@ -164,3 +164,23 @@ main :is(p, li, td) a:not(.button) {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+
+/* The top bar and footer links all open in the same tab, so the "opens in new tab" icon Docusaurus adds to external
+   ones is wrong; hidden, it also leaves the accessibility tree. */
+:is(.navbar, .footer) svg[class*='iconExternalLink'] {
+  display: none;
+}
+
+/* The plugin cards on /orca/: no emoji icon, and the whole description instead of one truncated line. */
+.theme-doc-card-icon {
+  display: none;
+}
+
+.theme-doc-card-description {
+  white-space: normal;
+}
+
+/* In the sidebar, the hub stays plain while one of its plugin pages is the current one. */
+.theme-doc-sidebar-menu .menu__link--active:not([aria-current='page']) {
+  color: var(--ifm-menu-color);
+}
