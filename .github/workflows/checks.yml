@@ -1,0 +1,37 @@
+name: Checks
+
+# Type check, tests and the production build of the site on each pull request. Jobs run only in this repository, so a
+# fork or a copy spends no minutes.
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    if: github.repository == 'CedarLoom/cedarloom.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.23.4
+      # No install scripts: the site needs none.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      # The build fetches the brand files and the plugin READMEs; the token lifts the anonymous API rate limit.
+      # onBrokenLinks and onBrokenAnchors are `throw`: a broken link fails the build.
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
