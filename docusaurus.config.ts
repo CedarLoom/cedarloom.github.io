@@ -8,16 +8,16 @@ const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 // An async config creator, so the build fetches the brand files and the plugin READMEs first.
 export default async (): Promise<Config> => {
   const {sites, plugins} = await fetchSources();
-  // The other CedarLoom sites from brand/sites.json, in their navbar order, without this one.
-  const otherSites = sites
-    .filter(({url}) => url !== site)
+  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. The Orca plugins are this site's
+  // own section: its hub and plugin pages.
+  const siteLinks = sites
     .sort((a, b) => a.order - b.order)
-    .map(({label, url}) => ({label, href: url}));
-  const pluginLinks = plugins.map(({name}) => ({label: name, to: `/${name}/`}));
+    .map(({label, url}) => (url === `${site}orca/` ? {label, to: '/orca/'} : {label, href: url, target: '_self'}));
+  const orcaPages = `^/(orca|${plugins.map(({name}) => name).join('|')})/`;
 
   return {
     title: 'CedarLoom',
-    tagline: 'The CedarLoom sites and the Orca plugins.',
+    tagline: 'Coding agents that check their own work.',
     favicon: 'cedarloom-icon.svg',
     future: {v4: true},
     url: 'https://cedarloom.github.io',
@@ -41,27 +41,21 @@ export default async (): Promise<Config> => {
       [
         'classic',
         {
-          docs: false,
+          // The plugin READMEs, one page each at /<name>/, and their hub at /orca/ (sidebars.ts).
+          docs: {
+            path: `${generated}/readmes`,
+            routeBasePath: '/',
+            sidebarPath: './sidebars.ts',
+            breadcrumbs: false,
+            beforeDefaultRemarkPlugins: [
+              [readmeLinks, {bases: Object.fromEntries(plugins.map(({name, repo, tag}) => [`${name}.md`, {repo, tag}]))}],
+            ],
+          },
           blog: false,
           theme: {customCss: './src/css/custom.css'},
         } satisfies Preset.Options,
       ],
     ],
-    // The plugin READMEs, one page each at /<name>/.
-    plugins: [
-      [
-        '@docusaurus/plugin-content-pages',
-        {
-          id: 'readmes',
-          path: `${generated}/readmes`,
-          beforeDefaultRemarkPlugins: [
-            [readmeLinks, {bases: Object.fromEntries(plugins.map(({name, repo, tag}) => [`${name}.md`, {repo, tag}]))}],
-          ],
-        },
-      ],
-    ],
-    // The root page lists both.
-    customFields: {sites: otherSites, plugins},
     themeConfig: {
       image: 'cedarloom-light-1280x640.png',
       colorMode: {respectPrefersColorScheme: true},
@@ -73,22 +67,17 @@ export default async (): Promise<Config> => {
       navbar: {
         title: 'CedarLoom',
         logo: {alt: '', src: 'cedarloom-icon.svg'},
-        items: [
-          {type: 'dropdown', label: 'Orca plugins', position: 'left', items: pluginLinks},
-          ...otherSites.map((link) => ({...link, position: 'left' as const})),
-        ],
+        items: siteLinks.map((link) => ({
+          ...link,
+          position: 'left' as const,
+          ...('to' in link && {activeBaseRegex: orcaPages}),
+        })),
       },
       footer: {
         links: [
-          {title: 'Orca plugins', items: pluginLinks},
-          {title: 'More from CedarLoom', items: otherSites},
-          {
-            title: 'Project',
-            items: [
-              {label: 'GitHub', href: repo},
-              {label: 'License', href: `${repo}/blob/main/LICENSE`},
-            ],
-          },
+          ...siteLinks,
+          {label: 'GitHub', href: repo, target: '_self'},
+          {label: 'License', href: `${repo}/blob/main/LICENSE`, target: '_self'},
         ],
         copyright: 'Code and docs under the MIT license. The CedarLoom name and logos are not.',
       },
