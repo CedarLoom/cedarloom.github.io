@@ -18,7 +18,7 @@ const benefits = [
   },
   {
     title: 'Releases stay yours',
-    text: 'A guard refuses the gh commands it recognizes for merges, releases and repository settings. You take those steps on GitHub yourself.',
+    text: 'A guard refuses the gh commands it recognizes for merges, releases and repository settings. You take those steps yourself, unless you let the watcher merge.',
   },
   {
     title: 'Reviews by fresh agents',
@@ -26,7 +26,7 @@ const benefits = [
   },
   {
     title: 'Issues become pull requests',
-    text: 'Label an issue and the watcher starts a worker for it. The worker builds in its own worktree, has the change reviewed and opens a pull request.',
+    text: 'Hand the coordinator a list of issues, or let the watcher take the ones you label. A worker builds each in its own worktree, has it reviewed and opens a pull request.',
   },
   {
     title: 'A record of what went wrong',
@@ -71,10 +71,10 @@ export default function Home(): ReactNode {
             Coding agents that check their own work.
           </Heading>
           <p className={styles.lead}>
-            CedarLoom has Claude Code plan, test and review each change before it reaches you. It also runs in Codex
-            and Google Antigravity.
+            CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. It also runs
+            in Codex and Google Antigravity.
           </p>
-          <p className={styles.terms}>Free and open source under the MIT license. No account. No app to run.</p>
+          <p className={styles.terms}>Free and open source under the MIT license. No CedarLoom account. No app to run.</p>
           <div className={styles.actions}>
             <Link className="button button--primary button--lg" href="https://cedarloom.github.io/cedarloom/" target="_self">
               Get started

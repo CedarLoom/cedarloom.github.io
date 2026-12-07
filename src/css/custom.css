@@ -165,9 +165,9 @@ main :is(p, li, td) a:not(.button) {
   text-underline-offset: 0.15em;
 }
 
-/* Every link on this site opens in the same tab, so the "opens in new tab" icon Docusaurus adds to external ones is
-   wrong; hidden, it also leaves the accessibility tree. */
-svg[class*='iconExternalLink'] {
+/* The top bar and footer links all open in the same tab, so the "opens in new tab" icon Docusaurus adds to external
+   ones is wrong; hidden, it also leaves the accessibility tree. */
+:is(.navbar, .footer) svg[class*='iconExternalLink'] {
   display: none;
 }
 

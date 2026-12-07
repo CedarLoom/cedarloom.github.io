@@ -23,7 +23,7 @@ const brandFiles = [
 export const plugins = ['orca-cedarloom', 'orca-ponytail', 'orca-cswap'];
 
 export type Site = {label: string; url: string; order: number};
-export type Plugin = {name: string; repo: string; tag: string; description: string};
+export type Plugin = {name: string; repo: string; tag: string};
 
 // Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
 // client bundle.
@@ -61,7 +61,7 @@ async function fetchPlugin(name: string): Promise<Plugin> {
   const note = `Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
   const body = readme.replace(/^# .*\n/, (title) => `${title}\n${note}\n`);
   await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${body}`);
-  return {name, repo, tag, description};
+  return {name, repo, tag};
 }
 
 export async function fetchSources(): Promise<{sites: Site[]; plugins: Plugin[]}> {
