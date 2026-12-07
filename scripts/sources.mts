@@ -1,0 +1,102 @@
+// Fetches what the site is built from into generated/: the brand files of CedarLoom/cedarloom at one pinned commit, and
+// each Orca plugin's README at its newest release. The build reads only generated/, so a build is as fresh as its fetch.
+import {mkdir, rm, writeFile} from 'node:fs/promises';
+import {basename, dirname, join} from 'node:path';
+
+// The commit of CedarLoom/cedarloom the brand tokens, fonts, logos and brand/sites.json come from. Move it to take a
+// brand change.
+export const brandCommit = '72b739cb09c7c38a45927815dc3a6d3f87473852';
+
+const brandFiles = [
+  'tokens.css',
+  'cedarloom-icon.svg',
+  'cedarloom-light.svg',
+  'cedarloom-dark.svg',
+  'cedarloom-light-1280x640.png',
+  'fonts/albert-sans-latin-wght-normal.woff2',
+  'fonts/albert-sans-latin-wght-italic.woff2',
+  'fonts/albert-sans-latin-ext-wght-normal.woff2',
+  'fonts/albert-sans-latin-ext-wght-italic.woff2',
+];
+
+// Each is served at /<name>/.
+export const plugins = ['orca-cedarloom', 'orca-ponytail', 'orca-cswap'];
+
+export type Site = {label: string; url: string; order: number};
+export type Plugin = {name: string; repo: string; tag: string; description: string};
+
+// Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
+// client bundle.
+export const generated = 'generated';
+
+async function get(url: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, init);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response;
+}
+
+// The API allows 60 anonymous requests an hour per address; GITHUB_TOKEN, set in CI, lifts that.
+function api(path: string): Promise<Response> {
+  const token = process.env.GITHUB_TOKEN;
+  return get(`https://api.github.com/${path}`, {
+    headers: {accept: 'application/vnd.github+json', ...(token ? {authorization: `Bearer ${token}`} : {})},
+  });
+}
+
+async function save(path: string, body: string | Uint8Array): Promise<void> {
+  await mkdir(dirname(path), {recursive: true});
+  await writeFile(path, body);
+}
+
+async function fetchPlugin(name: string): Promise<Plugin> {
+  const repo = `CedarLoom/${name}`;
+  const [release, meta] = await Promise.all([
+    api(`repos/${repo}/releases/latest`).then((r) => r.json()),
+    api(`repos/${repo}`).then((r) => r.json()),
+  ]);
+  const tag: string = release.tag_name;
+  const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
+  const description: string = meta.description ?? '';
+  // The note under the title names the source; JSON quoting is valid YAML.
+  const note = `Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
+  const body = readme.replace(/^# .*\n/, (title) => `${title}\n${note}\n`);
+  await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${body}`);
+  return {name, repo, tag, description};
+}
+
+export async function fetchSources(): Promise<{sites: Site[]; plugins: Plugin[]}> {
+  await rm(generated, {recursive: true, force: true});
+  const brand = `https://raw.githubusercontent.com/CedarLoom/cedarloom/${brandCommit}/brand`;
+  await Promise.all(
+    brandFiles.map(async (path) => {
+      const bytes = new Uint8Array(await (await get(`${brand}/${path}`)).arrayBuffer());
+      await save(join(generated, 'brand', path), bytes);
+    }),
+  );
+  const sites: Site[] = JSON.parse(await (await get(`${brand}/sites.json`)).text());
+  return {sites, plugins: await Promise.all(plugins.map(fetchPlugin))};
+}
+
+type Node = {type: string; url?: string; children?: Node[]};
+
+// A remark plugin: in a README fetched from GitHub, points each relative link at the repository at the release tag, so
+// it opens what the README linked on GitHub. Images go to raw.githubusercontent.com, which serves the file itself.
+// shortcut: raw HTML (<img src>, <a href>) keeps its links, upgrade when a README uses HTML with a relative link.
+// `bases` maps a README's file name to its repository and tag.
+export function readmeLinks({bases}: {bases: Record<string, {repo: string; tag: string}>}) {
+  return (tree: Node, file: {path: string}) => {
+    const base = bases[basename(file.path)];
+    if (!base) return;
+    const visit = (node: Node) => {
+      if (node.url !== undefined && !/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(node.url)) {
+        const path = node.url.replace(/^\.?\//, '');
+        node.url =
+          node.type === 'image'
+            ? `https://raw.githubusercontent.com/${base.repo}/${base.tag}/${path}`
+            : `https://github.com/${base.repo}/blob/${base.tag}/${path}`;
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}

@@ -1,0 +1,6 @@
+node_modules/
+# Docusaurus output and cache
+/build/
+/.docusaurus/
+# Written by the build: brand files and plugin READMEs (scripts/sources.mts)
+/generated/
