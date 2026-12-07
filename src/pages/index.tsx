@@ -26,7 +26,7 @@ const benefits = [
   },
   {
     title: 'Issues become pull requests',
-    text: 'Hand the coordinator a list of issues, or let the watcher take the ones you label. A worker builds each in its own worktree, has it reviewed and opens a pull request.',
+    text: 'Hand the coordinator a list of issues, or set the watcher to build the ones you label. A worker builds each in its own worktree, has it reviewed and opens a pull request.',
   },
   {
     title: 'A record of what went wrong',
