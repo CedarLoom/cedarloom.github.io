@@ -19,5 +19,6 @@ updates:
     cooldown:
       default-days: 3
     groups:
-      npm:
-        update-types: [minor, patch]
+      all:
+        patterns:
+          - '*'
