@@ -1,0 +1,45 @@
+name: Checks
+
+# The workflow lint and audit, type check, tests and the production build of the site on each pull request. Jobs run
+# only in this repository, so a fork or a copy spends no minutes.
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    if: github.repository == 'CedarLoom/cedarloom.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The image digest is bumped by hand: Dependabot does not read `run:` lines.
+      - name: actionlint
+        run: docker run --rm -v "$PWD":/repo -w /repo docker.io/rhysd/actionlint@sha256:9d36088643581e728c969f35141f88139fec77280b2be23c1f66f8e40e1025e7 -color # 1.7.12
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.31.1
+          advanced-security: false
+          inputs: .github
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.23.4
+      # No install scripts: the site needs none.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      # The build fetches the brand files and the plugin READMEs; the token lifts the anonymous API rate limit.
+      # onBrokenLinks is `throw`: a broken link fails the build. A broken anchor warns.
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build

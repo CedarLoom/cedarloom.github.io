@@ -1,0 +1,99 @@
+.hero {
+  padding: 4.5rem 0 4rem;
+  border-bottom: 1px solid var(--cl-line);
+  background:
+    radial-gradient(60rem 22rem at 50% -6rem, var(--cl-accent-soft), transparent 70%),
+    var(--cl-surface);
+  text-align: center;
+}
+
+.title {
+  margin: 0 auto 1.5rem;
+}
+
+.wordmark {
+  display: block;
+  width: min(100%, 26rem);
+  height: auto;
+  margin: 0 auto;
+}
+
+.lead {
+  max-width: 42rem;
+  margin: 0 auto;
+  color: var(--cl-ink-2);
+  font-size: var(--cl-type-lead-font-size);
+}
+
+.main {
+  max-width: 68rem;
+}
+
+.section {
+  padding: 3.5rem 0 0;
+}
+
+.section:last-child {
+  padding-bottom: 4.5rem;
+}
+
+.section > p {
+  max-width: 40rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  margin: 0;
+  border: 1px solid var(--cl-line);
+  border-radius: var(--cl-radius-lg);
+  background: var(--cl-raised);
+  box-shadow: var(--cl-shadow-raised);
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+/* The whole card is the link; its title underlines on hover. */
+.cards .cardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: var(--cl-space-lg);
+  color: var(--cl-ink);
+  text-decoration: none;
+}
+
+.cardLink:hover {
+  color: var(--cl-ink);
+  text-decoration: none;
+}
+
+.cardTitle {
+  font-size: var(--cl-type-h3-font-size);
+  font-weight: var(--cl-font-weight-strong);
+}
+
+.cardLink:hover .cardTitle {
+  text-decoration: underline;
+}
+
+.cardMeta {
+  color: var(--cl-ink-2);
+  font-size: var(--cl-type-small-font-size);
+  overflow-wrap: anywhere;
+}
+
+.cardText {
+  font-size: var(--cl-type-small-font-size);
+  line-height: var(--cl-type-small-line-height);
+}
