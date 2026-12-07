@@ -9,7 +9,8 @@ test('readmeLinks points relative links at the release tag and keeps the rest', 
       {type: 'link', url: 'AGENTS.md'},
       {type: 'link', url: './docs/setup.md#install'},
       {type: 'definition', url: '/LICENSE'},
-      {type: 'paragraph', children: [{type: 'image', url: 'docs/images/panel.png'}]},
+      {type: 'paragraph', children: [{type: 'image', url: 'docs/images/panel.png'}, {type: 'imageReference', identifier: 'shot'}]},
+      {type: 'definition', identifier: 'shot', url: 'docs/images/shot.png'},
       {type: 'link', url: '#install'},
       {type: 'link', url: 'https://cli.github.com/'},
       {type: 'link', url: 'mailto:security@example.com'},
@@ -21,8 +22,17 @@ test('readmeLinks points relative links at the release tag and keeps the rest', 
     'https://github.com/CedarLoom/orca-cswap/blob/v0.2.1/docs/setup.md#install',
     'https://github.com/CedarLoom/orca-cswap/blob/v0.2.1/LICENSE',
     'https://raw.githubusercontent.com/CedarLoom/orca-cswap/v0.2.1/docs/images/panel.png',
+    'https://raw.githubusercontent.com/CedarLoom/orca-cswap/v0.2.1/docs/images/shot.png',
     '#install',
     'https://cli.github.com/',
     'mailto:security@example.com',
   ]);
+});
+
+test('readmeLinks stops the build on raw HTML in a README', () => {
+  const tree = {type: 'root', children: [{type: 'html', value: '<script>window.x=1</script>'}]};
+  assert.throws(
+    () => readmeLinks({bases: {'orca-cswap.md': {repo: 'CedarLoom/orca-cswap', tag: 'v0.2.1'}}})(tree, {path: '/site/generated/readmes/orca-cswap.md'}),
+    {message: 'orca-cswap README at v0.2.1 has raw HTML, which this site does not publish: <script>window.x=1</script>'},
+  );
 });

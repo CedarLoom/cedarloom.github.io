@@ -27,7 +27,8 @@ export default async (): Promise<Config> => {
     // Every page is a folder with an index.html, served at /<name>/.
     trailingSlash: true,
     onBrokenLinks: 'throw',
-    onBrokenAnchors: 'throw',
+    // The anchors in a plugin README are the plugin's: one it breaks warns instead of failing every build here.
+    onBrokenAnchors: 'warn',
     markdown: {
       // The READMEs are CommonMark, as GitHub renders them, not MDX.
       format: 'detect',

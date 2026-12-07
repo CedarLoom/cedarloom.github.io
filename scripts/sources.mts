@@ -77,26 +77,34 @@ export async function fetchSources(): Promise<{sites: Site[]; plugins: Plugin[]}
   return {sites, plugins: await Promise.all(plugins.map(fetchPlugin))};
 }
 
-type Node = {type: string; url?: string; children?: Node[]};
+type Node = {type: string; url?: string; identifier?: string; value?: string; children?: Node[]};
 
 // A remark plugin: in a README fetched from GitHub, points each relative link at the repository at the release tag, so
-// it opens what the README linked on GitHub. Images go to raw.githubusercontent.com, which serves the file itself.
-// shortcut: raw HTML (<img src>, <a href>) keeps its links, upgrade when a README uses HTML with a relative link.
+// it opens what the README linked on GitHub. Images, inline or by reference, go to raw.githubusercontent.com, which
+// serves the file itself. Raw HTML stops the build: GitHub sanitizes it, this site would serve it as is.
 // `bases` maps a README's file name to its repository and tag.
 export function readmeLinks({bases}: {bases: Record<string, {repo: string; tag: string}>}) {
   return (tree: Node, file: {path: string}) => {
     const base = bases[basename(file.path)];
     if (!base) return;
-    const visit = (node: Node) => {
+    const nodes: Node[] = [];
+    const collect = (node: Node) => {
+      nodes.push(node);
+      node.children?.forEach(collect);
+    };
+    collect(tree);
+    const images = new Set(nodes.filter((node) => node.type === 'imageReference').map((node) => node.identifier));
+    for (const node of nodes) {
+      if (node.type === 'html') {
+        throw new Error(`${basename(file.path, '.md')} README at ${base.tag} has raw HTML, which this site does not publish: ${node.value}`);
+      }
       if (node.url !== undefined && !/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(node.url)) {
         const path = node.url.replace(/^\.?\//, '');
         node.url =
-          node.type === 'image'
+          node.type === 'image' || (node.type === 'definition' && images.has(node.identifier))
             ? `https://raw.githubusercontent.com/${base.repo}/${base.tag}/${path}`
             : `https://github.com/${base.repo}/blob/${base.tag}/${path}`;
       }
-      node.children?.forEach(visit);
-    };
-    visit(tree);
+    }
   };
 }
