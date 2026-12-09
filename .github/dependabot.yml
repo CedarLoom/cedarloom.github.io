@@ -1,6 +1,6 @@
 # Version updates for the `uses:` pins (SHA plus version comment) and package.json. Not covered, bumped by hand:
-# node-version in the workflows and the brand commit in scripts/sources.mts. Each version update waits until the release
-# is 3 days old (cooldown); security updates are not delayed.
+# node-version in the workflows, the brand commit in scripts/sources.mts and the overrides in pnpm-workspace.yaml. Each
+# version update waits until the release is 3 days old (cooldown); security updates are not delayed.
 version: 2
 updates:
   - package-ecosystem: github-actions

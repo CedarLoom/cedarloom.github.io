@@ -1,0 +1,14 @@
+strictPeerDependencies: true
+# Dependency cooldown of 3 days: pnpm resolves and installs no version younger than this, transitive ones included. A
+# security fix younger than that goes into minimumReleaseAgeExclude as name@version until it is 3 days old.
+minimumReleaseAge: 4320
+# CI runs the pnpm of packageManager through pnpm/action-setup. With pnpm 12 enforcing that pin itself, the lockfile
+# gets a second YAML document, and GitHub's dependency graph then sees no dependencies: no Dependabot alerts or security
+# updates.
+pmOnFail: ignore
+
+overrides:
+  serialize-javascript: 7.1.4
+  tinypool: 2.2.0
+  uuid: 11.1.1
+  websocket-driver: 0.8.3

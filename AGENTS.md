@@ -2,9 +2,9 @@
 
 ## Commands
 
-- `npm ci --ignore-scripts`: install. The site needs no install scripts.
-- `npm run typecheck`, `npm test` and `npm run build`: the changed-files check. CI runs all three on each pull request in `.github/workflows/checks.yml`, on Node.js 22.
-- `npm start`: the site at `http://localhost:3000/` with live reload.
+- `pnpm install --frozen-lockfile --ignore-scripts`: install. Use the pnpm version that `packageManager` in `package.json` pins; pnpm does not switch to it by itself. The site needs no install scripts.
+- `pnpm run typecheck`, `pnpm test` and `pnpm run build`: the changed-files check. CI runs all three on each pull request in `.github/workflows/checks.yml`, on Node.js 22.
+- `pnpm start`: the site at `http://localhost:3000/` with live reload.
 - Before every push, after your last edit: run the changed-files check. Never use `--no-verify`.
 - Don't poll CI: wait with `gh pr checks --watch --interval 30`.
 

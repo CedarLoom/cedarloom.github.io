@@ -25,7 +25,7 @@ export const plugins = ['orca-cedarloom', 'orca-ponytail', 'orca-cswap'];
 export type Site = {label: string; url: string; order: number};
 export type Plugin = {name: string; repo: string; tag: string};
 
-// Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
+// Relative to the repository root, where pnpm runs the build: Docusaurus puts its config, these paths too, in the
 // client bundle.
 export const generated = 'generated';
 

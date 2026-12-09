@@ -2,6 +2,7 @@
   "name": "cedarloom-github-io",
   "private": true,
   "description": "The CedarLoom organization site, built with Docusaurus.",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "start": "docusaurus start",
     "build": "docusaurus build",
@@ -25,12 +26,6 @@
     "@docusaurus/types": "3.10.2",
     "@types/react": "19.3.3",
     "typescript": "7.0.2"
-  },
-  "overrides": {
-    "serialize-javascript": "7.1.4",
-    "tinypool": "2.2.0",
-    "uuid": "11.1.1",
-    "websocket-driver": "0.8.3"
   },
   "browserslist": {
     "production": [
