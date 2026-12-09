@@ -8,11 +8,13 @@ const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 // An async config creator, so the build fetches the brand files and the plugin READMEs first.
 export default async (): Promise<Config> => {
   const {sites, plugins} = await fetchSources();
-  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. The Orca plugins are this site's
-  // own section: its hub and plugin pages.
+  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Orca plugins (the hub
+  // and plugin pages) are this site's own pages.
   const siteLinks = sites
     .sort((a, b) => a.order - b.order)
-    .map(({label, url}) => (url === `${site}orca/` ? {label, to: '/orca/'} : {label, href: url, target: '_self'}));
+    .map(({label, url}) =>
+      url === site || url === `${site}orca/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
+    );
   const orcaPages = `^/(orca|${plugins.map(({name}) => name).join('|')})/`;
 
   return {
@@ -70,7 +72,8 @@ export default async (): Promise<Config> => {
         items: siteLinks.map((link) => ({
           ...link,
           position: 'left' as const,
-          ...('to' in link && {activeBaseRegex: orcaPages}),
+          // Home is active on the home page alone, not under every path that starts with /.
+          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : orcaPages}),
         })),
       },
       footer: {
