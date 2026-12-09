@@ -5,7 +5,7 @@ import {basename, dirname, join} from 'node:path';
 
 // The commit of CedarLoom/cedarloom the brand tokens, fonts, logos and brand/sites.json come from. Move it to take a
 // brand change.
-export const brandCommit = 'e06ee70147ec42fbe8b8436a9072a2296cda141c';
+export const brandCommit = '9d4e9dae277a15b3f928767467def250eb75d489';
 
 const brandFiles = [
   'tokens.css',
