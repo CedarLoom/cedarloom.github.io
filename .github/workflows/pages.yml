@@ -1,7 +1,7 @@
 name: Pages
 
 # Builds the site from main and deploys it to GitHub Pages as a Pages artifact, which serves only with the Pages source
-# set to GitHub Actions. The daily run takes a new Orca plugin release without a commit here.
+# set to GitHub Actions. The daily run takes a new release of a fetched README without a commit here.
 on:
   push:
     branches: [main]
