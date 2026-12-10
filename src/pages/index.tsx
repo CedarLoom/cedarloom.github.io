@@ -52,7 +52,7 @@ const more = [
   },
   {
     title: 'Track Record',
-    href: 'https://github.com/CedarLoom/track-record',
+    href: '/track-record/',
     text: 'A Claude plugin and skill that turns two minutes of weekly notes into evidence for your next review.',
   },
 ];
