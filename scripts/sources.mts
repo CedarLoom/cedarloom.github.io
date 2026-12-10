@@ -54,6 +54,13 @@ async function save(path: string, body: string | Uint8Array): Promise<void> {
   await writeFile(path, body);
 }
 
+// Puts the note under the README's title, ATX or Setext, or first when it has none: Docusaurus then shows the front
+// matter title above it.
+export function withNote(readme: string, note: string): string {
+  const [title] = readme.match(/^\s*(?:# .*|.+\n=+[ \t]*)(?:\n|$)/) ?? [''];
+  return `${title}\n${note}\n\n${readme.slice(title.length)}`;
+}
+
 async function fetchReadme(name: string): Promise<Readme> {
   const repo = `CedarLoom/${name}`;
   const [release, meta] = await Promise.all([
@@ -68,8 +75,7 @@ async function fetchReadme(name: string): Promise<Readme> {
     `Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`,
     standalone[name],
   ].join(' ').trim();
-  const body = readme.replace(/^# .*\n/, (title) => `${title}\n${note}\n`);
-  await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${body}`);
+  await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${withNote(readme, note)}`);
   return {name, repo, tag};
 }
 
