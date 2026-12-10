@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readmeLinks} from './sources.mts';
+import {readmeLinks, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -34,5 +34,17 @@ test('readmeLinks stops the build on raw HTML in a README', () => {
   assert.throws(
     () => readmeLinks({bases: {'orca-cswap.md': {repo: 'CedarLoom/orca-cswap', tag: 'v0.2.1'}}})(tree, {path: '/site/generated/readmes/orca-cswap.md'}),
     {message: 'orca-cswap README at v0.2.1 has raw HTML, which this site does not publish: <script>window.x=1</script>'},
+  );
+});
+
+test('withNote puts the note under an ATX or Setext title, or first without one', () => {
+  assert.deepEqual(
+    ['# track-record\n\nText.\n', '\n# track-record\nText.\n', 'track-record\n============\n\nText.\n', 'Text.\n'].map((readme) => withNote(readme, 'Note.')),
+    [
+      '# track-record\n\nNote.\n\n\nText.\n',
+      '\n# track-record\n\nNote.\n\nText.\n',
+      'track-record\n============\n\nNote.\n\n\nText.\n',
+      '\nNote.\n\nText.\n',
+    ],
   );
 });

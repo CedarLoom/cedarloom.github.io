@@ -1,13 +1,13 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {fetchSources, generated, readmeLinks} from './scripts/sources.mts';
+import {fetchSources, generated, plugins, readmeLinks} from './scripts/sources.mts';
 
 const site = 'https://cedarloom.github.io/';
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 
-// An async config creator, so the build fetches the brand files and the plugin READMEs first.
+// An async config creator, so the build fetches the brand files and the READMEs first.
 export default async (): Promise<Config> => {
-  const {sites, plugins} = await fetchSources();
+  const {sites, readmes} = await fetchSources();
   // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Orca plugins (the hub
   // and plugin pages) are this site's own pages.
   const siteLinks = sites
@@ -15,7 +15,7 @@ export default async (): Promise<Config> => {
     .map(({label, url}) =>
       url === site || url === `${site}orca/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
     );
-  const orcaPages = `^/(orca|${plugins.map(({name}) => name).join('|')})/`;
+  const orcaPages = `^/(orca|${plugins.join('|')})/`;
 
   return {
     title: 'CedarLoom',
@@ -29,7 +29,7 @@ export default async (): Promise<Config> => {
     // Every page is a folder with an index.html, served at /<name>/.
     trailingSlash: true,
     onBrokenLinks: 'throw',
-    // The anchors in a plugin README are the plugin's: one it breaks warns instead of failing every build here.
+    // The anchors in a README are its project's: one it breaks warns instead of failing every build here.
     onBrokenAnchors: 'warn',
     markdown: {
       // The READMEs are CommonMark, as GitHub renders them, not MDX.
@@ -43,14 +43,14 @@ export default async (): Promise<Config> => {
       [
         'classic',
         {
-          // The plugin READMEs, one page each at /<name>/, and their hub at /orca/ (sidebars.ts).
+          // The READMEs, one page each at /<name>/, and the hub of the Orca plugins at /orca/ (sidebars.ts).
           docs: {
             path: `${generated}/readmes`,
             routeBasePath: '/',
             sidebarPath: './sidebars.ts',
             breadcrumbs: false,
             beforeDefaultRemarkPlugins: [
-              [readmeLinks, {bases: Object.fromEntries(plugins.map(({name, repo, tag}) => [`${name}.md`, {repo, tag}]))}],
+              [readmeLinks, {bases: Object.fromEntries(readmes.map(({name, repo, tag}) => [`${name}.md`, {repo, tag}]))}],
             ],
           },
           blog: false,

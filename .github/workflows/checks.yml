@@ -37,7 +37,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
-      # The build fetches the brand files and the plugin READMEs; the token lifts the anonymous API rate limit.
+      # The build fetches the brand files and the READMEs; the token lifts the anonymous API rate limit.
       # onBrokenLinks is `throw`: a broken link fails the build. A broken anchor warns.
       - name: Build
         env:
