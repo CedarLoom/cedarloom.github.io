@@ -39,11 +39,11 @@ test('readmeLinks stops the build on raw HTML in a README', () => {
 
 test('withNote puts the note under an ATX or Setext title, or first without one', () => {
   assert.deepEqual(
-    ['# track-record\n\nText.\n', '\n# track-record\nText.\n', 'track-record\n============\n\nText.\n', 'Text.\n'].map((readme) => withNote(readme, 'Note.')),
+    ['# orca-cswap\n\nText.\n', '\n# orca-cswap\nText.\n', 'orca-cswap\n============\n\nText.\n', 'Text.\n'].map((readme) => withNote(readme, 'Note.')),
     [
-      '# track-record\n\nNote.\n\n\nText.\n',
-      '\n# track-record\n\nNote.\n\nText.\n',
-      'track-record\n============\n\nNote.\n\n\nText.\n',
+      '# orca-cswap\n\nNote.\n\n\nText.\n',
+      '\n# orca-cswap\n\nNote.\n\nText.\n',
+      'orca-cswap\n============\n\nNote.\n\n\nText.\n',
       '\nNote.\n\nText.\n',
     ],
   );

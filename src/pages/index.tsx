@@ -50,11 +50,6 @@ const more = [
     href: 'https://github.com/CedarLoom/second-brain',
     text: 'A local Markdown second brain for work: notes, tasks, people and follow-ups from your agents.',
   },
-  {
-    title: 'Track Record',
-    href: '/track-record/',
-    text: 'A Claude plugin and skill that turns two minutes of weekly notes into evidence for your next review.',
-  },
 ];
 
 export default function Home(): ReactNode {
