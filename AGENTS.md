@@ -10,7 +10,7 @@
 
 ## Repo rules
 
-- The build fetches what it shows (`scripts/sources.mts`): the brand tokens, fonts, logos and `brand/sites.json` from CedarLoom/cedarloom at the commit in `brandCommit`, and the README of each Orca plugin and of track-record at its newest release. Nothing fetched is committed; it lands in `generated/`.
+- The build fetches what it shows (`scripts/sources.mts`): the brand tokens, fonts, logos and `brand/sites.json` from CedarLoom/cedarloom at the commit in `brandCommit`, and each Orca plugin's README at its newest release. Nothing fetched is committed; it lands in `generated/`.
 - A brand change reaches this site when `brandCommit` moves to a commit that has it.
 - The Pages workflow deploys from `main` on each push, daily and on `workflow_dispatch`, so a new release of a fetched README appears without a commit here.
 - Every action is pinned to a full commit SHA with its version comment; each job gets the least `permissions` it needs; checkouts use `persist-credentials: false`.
