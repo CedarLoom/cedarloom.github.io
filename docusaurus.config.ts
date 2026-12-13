@@ -1,6 +1,6 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {fetchSources, generated, plugins, readmeLinks} from './scripts/sources.mts';
+import {fetchSources, generated, plugins, programs, readmeLinks} from './scripts/sources.mts';
 
 const site = 'https://cedarloom.github.io/';
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
@@ -8,14 +8,14 @@ const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 // An async config creator, so the build fetches the brand files and the READMEs first.
 export default async (): Promise<Config> => {
   const {sites, readmes} = await fetchSources();
-  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Orca plugins (the hub
-  // and plugin pages) are this site's own pages.
+  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Plugins (the hub and
+  // plugin pages) are this site's own pages.
   const siteLinks = sites
     .sort((a, b) => a.order - b.order)
     .map(({label, url}) =>
-      url === site || url === `${site}orca/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
+      url === site || url === `${site}plugins/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
     );
-  const orcaPages = `^/(orca|${plugins.join('|')})/`;
+  const pluginPages = `^/(plugins|${plugins.map(({name}) => name).join('|')})/`;
 
   return {
     title: 'CedarLoom',
@@ -36,14 +36,17 @@ export default async (): Promise<Config> => {
       format: 'detect',
       hooks: {onBrokenMarkdownLinks: 'throw'},
     },
-    // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies.
-    staticDirectories: [`${generated}/brand`],
+    // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies. static/ holds
+    // the redirect from /orca/, the hub's old address, to /plugins/.
+    staticDirectories: ['static', `${generated}/brand`],
+    // The hub at /plugins/ lists these.
+    customFields: {plugins: readmes, programs},
     i18n: {defaultLocale: 'en', locales: ['en']},
     presets: [
       [
         'classic',
         {
-          // The READMEs, one page each at /<name>/, and the hub of the Orca plugins at /orca/ (sidebars.ts).
+          // The READMEs, one page each at /<name>/, with the sidebar of sidebars.ts.
           docs: {
             path: `${generated}/readmes`,
             routeBasePath: '/',
@@ -73,7 +76,7 @@ export default async (): Promise<Config> => {
           ...link,
           position: 'left' as const,
           // Home is active on the home page alone, not under every path that starts with /.
-          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : orcaPages}),
+          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : pluginPages}),
         })),
       },
       footer: {
