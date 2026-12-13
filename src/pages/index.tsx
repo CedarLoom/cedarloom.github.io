@@ -41,8 +41,8 @@ const more = [
     text: 'Links to Claude Code skills, plugins, marketplaces, agents and MCP servers, with tags.',
   },
   {
-    title: 'Plugins',
-    href: '/plugins/',
+    title: 'Integrations',
+    href: '/integrations/',
     text: 'CedarLoom, Ponytail and claude-swap in Orca, an app for running coding agents. More programs are planned.',
   },
   {
