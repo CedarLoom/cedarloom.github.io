@@ -10,7 +10,7 @@ import styles from './index.module.css';
 const benefits = [
   {
     title: 'Checks sized to the risk',
-    text: 'Before the first edit, the agent names the risk of the task in one line you can check. A small fix stays quick. A risky change gets a spec, a verifier and a security pass.',
+    text: 'Before the first edit, the agent names the risk of the task in one line you can check. A small fix stays quick. A risky change gets a spec, a check against it and a security review.',
   },
   {
     title: 'Working rules in every session',
@@ -22,19 +22,24 @@ const benefits = [
   },
   {
     title: 'Reviews by fresh agents',
-    text: 'An agent that did not write the change reviews it before the pull request opens. Another one rechecks the fixes.',
+    text: 'An agent that did not write the change reviews it before the pull request opens, and checks each fix of what it found.',
   },
   {
     title: 'Issues become pull requests',
-    text: 'Hand the coordinator a list of issues, or set the watcher to build the ones you label. A worker builds each in its own worktree, has it reviewed and opens a pull request.',
+    text: 'Label an issue ready and the watcher starts a worker for it. The worker builds the issue in its own worktree, has it reviewed and opens a pull request.',
   },
   {
     title: 'A record of what went wrong',
-    text: 'Turn on the monitor for a mishap log with one file per cause, and a usage report of the tools, skills and subagents your sessions use.',
+    text: 'A mishap log with one file per cause, and a usage report of the tools, skills and subagents your sessions use.',
   },
 ];
 
 const more = [
+  {
+    title: 'App',
+    href: 'https://cedarloom.github.io/app/',
+    text: 'Your project and the watcher in your browser: every issue from ready to merged, the tokens per merged change, and runs you can undo.',
+  },
   {
     title: 'Directory',
     href: 'https://cedarloom.github.io/directory/',
@@ -43,7 +48,7 @@ const more = [
   {
     title: 'Integrations',
     href: '/integrations/',
-    text: 'CedarLoom, Ponytail and claude-swap in Orca, an app for running coding agents. More programs are planned.',
+    text: 'CedarLoom, Ponytail and claude-swap in Orca, an app for running coding agents.',
   },
   {
     title: 'Second Brain',
@@ -67,9 +72,9 @@ export default function Home(): ReactNode {
           </Heading>
           <p className={styles.lead}>
             CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. It also runs
-            in Codex and Google Antigravity.
+            in Codex, Google Antigravity and OpenCode.
           </p>
-          <p className={styles.terms}>Free and open source under the MIT license. No CedarLoom account. No app to run.</p>
+          <p className={styles.terms}>Free and open source under the MIT license. No CedarLoom account. One plugin to install.</p>
           <div className={styles.actions}>
             <Link className="button button--primary button--lg" href="https://cedarloom.github.io/cedarloom/" target="_self">
               Get started
