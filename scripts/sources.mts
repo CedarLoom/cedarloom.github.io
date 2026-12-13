@@ -5,7 +5,7 @@ import {basename, dirname, join} from 'node:path';
 
 // The commit of CedarLoom/cedarloom the brand tokens, fonts, logos and brand/sites.json come from. Move it to take a
 // brand change.
-export const brandCommit = '9d4e9dae277a15b3f928767467def250eb75d489';
+export const brandCommit = 'f04a3ee4c5818ce5614df6fd56fab79f9d2d0d4d';
 
 const brandFiles = [
   'tokens.css',
@@ -19,11 +19,20 @@ const brandFiles = [
   'fonts/albert-sans-latin-ext-wght-italic.woff2',
 ];
 
-// Each is served at /<name>/ and listed in the hub at /orca/.
-export const plugins = ['orca-cedarloom', 'orca-ponytail', 'orca-cswap'];
+// The programs the plugins are for. A new program needs an entry here and its plugins below, no code.
+export const programs: Record<string, {url: string}> = {
+  Orca: {url: 'https://github.com/stablyai/orca'},
+};
+
+// Each is served at /<name>/ and listed in the hub at /plugins/, which filters them by program.
+export const plugins: {name: string; program: string}[] = [
+  {name: 'orca-cedarloom', program: 'Orca'},
+  {name: 'orca-ponytail', program: 'Orca'},
+  {name: 'orca-cswap', program: 'Orca'},
+];
 
 export type Site = {label: string; url: string; order: number};
-export type Readme = {name: string; repo: string; tag: string};
+export type Readme = {name: string; repo: string; tag: string; description: string; program: string};
 
 // Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
 // client bundle.
@@ -55,7 +64,9 @@ export function withNote(readme: string, note: string): string {
   return `${title}\n${note}\n\n${readme.slice(title.length)}`;
 }
 
-async function fetchReadme(name: string): Promise<Readme> {
+async function fetchReadme({name, program}: (typeof plugins)[number]): Promise<Readme> {
+  const {url} = programs[program] ?? {};
+  if (!url) throw new Error(`${name}: program ${program} is not in programs`);
   const repo = `CedarLoom/${name}`;
   const [release, meta] = await Promise.all([
     api(`repos/${repo}/releases/latest`).then((r) => r.json()),
@@ -65,9 +76,9 @@ async function fetchReadme(name: string): Promise<Readme> {
   const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
   const description: string = meta.description ?? '';
   // The note under the title names the source; JSON quoting is valid YAML.
-  const note = `Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
+  const note = `A plugin for [${program}](${url}). Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
   await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${withNote(readme, note)}`);
-  return {name, repo, tag};
+  return {name, repo, tag, description, program};
 }
 
 export async function fetchSources(): Promise<{sites: Site[]; readmes: Readme[]}> {
