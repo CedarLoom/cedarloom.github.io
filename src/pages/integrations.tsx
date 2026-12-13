@@ -19,7 +19,7 @@ export default function Integrations(): ReactNode {
           <Heading as="h1">Integrations</Heading>
           <p>
             Integrations are plugins that bring CedarLoom and its tools into other programs. Each page shows the
-            plugin's README at its newest release. Today they are for{' '}
+            plugin's README at its newest release. They are for{' '}
             {Object.entries(fields.programs).map(([name, {url}], i) => (
               <span key={name}>
                 {i > 0 && ', '}
@@ -28,7 +28,7 @@ export default function Integrations(): ReactNode {
                 </Link>
               </span>
             ))}
-            . More programs are planned.
+            .
           </p>
           <div role="group" aria-label="Program" className={styles.filter}>
             {choices.map(([label, value]) => (
