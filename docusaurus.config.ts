@@ -8,14 +8,14 @@ const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 // An async config creator, so the build fetches the brand files and the READMEs first.
 export default async (): Promise<Config> => {
   const {sites, readmes} = await fetchSources();
-  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Plugins (the hub and
-  // plugin pages) are this site's own pages.
+  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Integrations (the hub
+  // and plugin pages) are this site's own pages.
   const siteLinks = sites
     .sort((a, b) => a.order - b.order)
     .map(({label, url}) =>
-      url === site || url === `${site}plugins/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
+      url === site || url === `${site}integrations/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
     );
-  const pluginPages = `^/(plugins|${plugins.map(({name}) => name).join('|')})/`;
+  const integrationPages = `^/(integrations|${plugins.map(({name}) => name).join('|')})/`;
 
   return {
     title: 'CedarLoom',
@@ -37,9 +37,9 @@ export default async (): Promise<Config> => {
       hooks: {onBrokenMarkdownLinks: 'throw'},
     },
     // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies. static/ holds
-    // the redirect from /orca/, the hub's old address, to /plugins/.
+    // the redirects from /plugins/ and /orca/, the hub's old addresses, to /integrations/.
     staticDirectories: ['static', `${generated}/brand`],
-    // The hub at /plugins/ lists these.
+    // The hub at /integrations/ lists these.
     customFields: {plugins: readmes, programs},
     i18n: {defaultLocale: 'en', locales: ['en']},
     presets: [
@@ -76,7 +76,7 @@ export default async (): Promise<Config> => {
           ...link,
           position: 'left' as const,
           // Home is active on the home page alone, not under every path that starts with /.
-          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : pluginPages}),
+          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : integrationPages}),
         })),
       },
       footer: {

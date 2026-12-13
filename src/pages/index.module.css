@@ -111,7 +111,7 @@
   line-height: var(--cl-type-small-line-height);
 }
 
-/* The program filter of the plugins hub. */
+/* The program filter of the integrations hub. */
 .filter {
   display: flex;
   flex-wrap: wrap;

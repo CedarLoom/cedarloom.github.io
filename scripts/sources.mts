@@ -24,7 +24,7 @@ export const programs: Record<string, {url: string}> = {
   Orca: {url: 'https://github.com/stablyai/orca'},
 };
 
-// Each is served at /<name>/ and listed in the hub at /plugins/, which filters them by program.
+// Each is served at /<name>/ and listed in the hub at /integrations/, which filters them by program.
 export const plugins: {name: string; program: string}[] = [
   {name: 'orca-cedarloom', program: 'Orca'},
   {name: 'orca-ponytail', program: 'Orca'},
