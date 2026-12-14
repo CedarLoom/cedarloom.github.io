@@ -39,6 +39,9 @@ export default async (): Promise<Config> => {
     // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies. static/ holds
     // the redirects from /plugins/ and /orca/, the hub's old addresses, to /integrations/.
     staticDirectories: ['static', `${generated}/brand`],
+    // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
+    stylesheets: ['/pagefind/pagefind-component-ui.css'],
+    scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],
     // The hub at /integrations/ lists these.
     customFields: {plugins: readmes, programs},
     i18n: {defaultLocale: 'en', locales: ['en']},

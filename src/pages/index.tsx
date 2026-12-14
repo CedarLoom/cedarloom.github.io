@@ -43,7 +43,7 @@ const more = [
   {
     title: 'Directory',
     href: 'https://cedarloom.github.io/directory/',
-    text: 'Links to Claude Code skills, plugins, marketplaces, agents and MCP servers, with tags.',
+    text: 'Skills and plugins for Claude Code, Codex, Google Antigravity and OpenCode, each with a score from 0 to 100 and a link to its source.',
   },
   {
     title: 'Integrations',
@@ -60,7 +60,7 @@ const more = [
 export default function Home(): ReactNode {
   return (
     <Layout description="CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. Free and open source.">
-      <header className={styles.hero}>
+      <header className={styles.hero} data-pagefind-body data-pagefind-meta="title:CedarLoom">
         <div className="container">
           <ThemedImage
             className={styles.wordmark}
@@ -85,7 +85,7 @@ export default function Home(): ReactNode {
           </div>
         </div>
       </header>
-      <main className={`container ${styles.main}`}>
+      <main className={`container ${styles.main}`} data-pagefind-body>
         <section className={styles.section}>
           <Heading as="h2">What you get</Heading>
           <ul className={styles.cards}>
