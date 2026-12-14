@@ -110,11 +110,3 @@
   font-size: var(--cl-type-small-font-size);
   line-height: var(--cl-type-small-line-height);
 }
-
-/* The program filter of the integrations hub. */
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}

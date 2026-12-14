@@ -26,7 +26,7 @@ html[data-theme] {
   --ifm-background-surface-color: var(--cl-surface);
   --ifm-color-content: var(--cl-ink);
   --ifm-color-content-secondary: var(--cl-ink-2);
-  --ifm-font-color-base-inverse: var(--cl-surface);
+  --ifm-font-color-base-inverse: var(--cl-on-accent);
   --ifm-toc-border-color: var(--cl-line);
   --ifm-table-stripe-background: transparent;
   /* Links take the text color and keep their underline on hover. */
@@ -53,6 +53,47 @@ html[data-theme] {
   --ifm-navbar-height: 3.75rem;
   --ifm-navbar-shadow: none;
   --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--cl-ink) 10%, transparent);
+}
+
+/* The secondary button: ink on the raised surface with a control border, the accent when hovered or pressed, in both
+   themes. */
+.button.button--secondary:not(.button--outline) {
+  --ifm-button-background-color: var(--cl-raised);
+  --ifm-button-border-color: var(--cl-control-line);
+  color: var(--cl-ink);
+}
+
+.button.button--secondary:not(.button--outline):is(:hover, :active, .button--active) {
+  --ifm-button-background-color: var(--cl-accent-soft);
+  --ifm-button-border-color: var(--cl-accent);
+}
+
+/* The code blocks keep the Prism theme's dark background in both themes; its comment color is lightened to 5.2:1 on
+   it (WCAG 2.2 1.4.3). Prism sets token colors inline, so only !important outranks them. */
+.prism-code .token.comment {
+  color: #959dcb !important;
+}
+
+/* The search dialog (Pagefind's Component UI, src/theme/SearchBar.tsx) takes the brand font and colors, so it follows
+   the theme. */
+html[data-theme] {
+  --pf-font: var(--cl-font-family);
+  --pf-text: var(--cl-ink);
+  --pf-text-secondary: var(--cl-ink-2);
+  --pf-text-muted: var(--cl-ink-2);
+  --pf-background: var(--cl-surface);
+  --pf-border: var(--cl-control-line);
+  --pf-border-focus: var(--cl-ink);
+  --pf-skeleton: var(--cl-raised);
+  --pf-skeleton-shine: var(--cl-surface);
+  --pf-hover: var(--cl-accent-soft);
+  --pf-mark: var(--cl-ink);
+  --pf-scroll-shadow: color-mix(in srgb, var(--cl-ink) 10%, transparent);
+  --pf-outline-focus: var(--cl-focus);
+  --pf-error-bg: var(--cl-danger-fill);
+  --pf-error-border: var(--cl-danger);
+  --pf-error-text: var(--cl-danger-text);
+  --pf-error-text-secondary: var(--cl-danger-text);
 }
 
 /* The focus ring: the ink in the light theme, the accent in the dark one. */
