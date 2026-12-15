@@ -2,13 +2,12 @@
 # node-version in the workflows and the brand commit in scripts/sources.mts. Each version update waits until the release
 # is 3 days old (cooldown); security updates are not delayed.
 # Each group takes minor and patch updates only: a major opens its own pull request per dependency, so it gets its own
-# review and a failing major does not hold back the patches. Every entry allows 200 open pull requests, more
-# than its dependencies, so open majors cannot block the weekly group.
+# review and a failing major does not hold back the patches.
+# Security updates are grouped the same way, in the *-security groups.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -17,9 +16,12 @@ updates:
       actions:
         patterns: ['*']
         update-types: [minor, patch]
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /
-    open-pull-requests-limit: 200
     schedule:
       interval: weekly
     cooldown:
@@ -28,4 +30,8 @@ updates:
       all:
         patterns:
           - '*'
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
         update-types: [minor, patch]
