@@ -3,7 +3,7 @@
 ## Commands
 
 - `npm ci --ignore-scripts`: install. The site needs no install scripts.
-- `npm run typecheck`, `npm test` and `npm run build`: the changed-files check. CI runs all three on each pull request in `.github/workflows/checks.yml`, on Node.js 22. `npm run typecheck` first runs `scripts/tsconfig-standard.mjs`, which fails when a tracked tsconfig is not strict, turns off a strict flag, or lacks `noUncheckedIndexedAccess`, `noImplicitOverride` or `noFallthroughCasesInSwitch`.
+- `npm run typecheck`, `npm test` and `npm run build`: the changed-files check. CI runs all three on each pull request in `.github/workflows/checks.yml`, on Node.js 22. `npm run typecheck` first runs `scripts/tsconfig-standard.mjs`, which fails when a tracked tsconfig, or a config a project reference names, is not strict, turns off a strict flag, or lacks `noUncheckedIndexedAccess`, `noImplicitOverride` or `noFallthroughCasesInSwitch`.
 - `npm start`: the site at `http://localhost:3000/` with live reload.
 - Before every push, after your last edit: run the changed-files check. Never use `--no-verify`.
 - Don't poll CI: wait with `gh pr checks --watch --interval 30`.
