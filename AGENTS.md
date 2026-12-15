@@ -23,7 +23,7 @@
 ## Every change considers
 
 - Light and dark color schemes, and a 390 px wide screen without sideways scroll.
-- Clean slate: a change that replaces something removes the old form with every reference to it. No shims, fallbacks to old paths or formats, or commented-out code.
+- Clean slate: a change that replaces something removes the old form with every reference to it. No shims, fallbacks to old paths or formats, or commented-out code. Keep deliberate redirects of moved public URLs, such as `static/plugins/` and `static/orca/`.
 
 ## Pointers
 
