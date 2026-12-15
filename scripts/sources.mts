@@ -5,7 +5,7 @@ import {basename, dirname, join} from 'node:path';
 
 // The commit of CedarLoom/cedarloom the brand tokens, fonts, logos and brand/sites.json come from. Move it to take a
 // brand change.
-export const brandCommit = '28809c1acf88f57d3412acff97584afb1d00fcbc';
+const brandCommit = '28809c1acf88f57d3412acff97584afb1d00fcbc';
 
 const brandFiles = [
   'tokens.css',
@@ -39,7 +39,7 @@ export type Readme = {name: string; repo: string; tag: string; description: stri
 export const generated = 'generated';
 
 async function get(url: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(url, init);
+  const response = await fetch(url, {...init, signal: AbortSignal.timeout(30_000)});
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response;
 }

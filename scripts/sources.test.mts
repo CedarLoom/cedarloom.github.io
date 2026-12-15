@@ -37,14 +37,17 @@ test('readmeLinks stops the build on raw HTML in a README', () => {
   );
 });
 
-test('withNote puts the note under an ATX or Setext title, or first without one', () => {
+test('withNote puts the note under a leading ATX or Setext title, or first without one', () => {
   assert.deepEqual(
-    ['# orca-cswap\n\nText.\n', '\n# orca-cswap\nText.\n', 'orca-cswap\n============\n\nText.\n', 'Text.\n'].map((readme) => withNote(readme, 'Note.')),
+    ['# orca-cswap\n\nText.\n', '\n# orca-cswap\nText.\n', 'orca-cswap\n============\n\nText.\n', 'Text.\n', 'Text.\n\n# Later\n'].map((readme) =>
+      withNote(readme, 'Note.'),
+    ),
     [
       '# orca-cswap\n\nNote.\n\n\nText.\n',
       '\n# orca-cswap\n\nNote.\n\nText.\n',
       'orca-cswap\n============\n\nNote.\n\n\nText.\n',
       '\nNote.\n\nText.\n',
+      '\nNote.\n\nText.\n\n# Later\n',
     ],
   );
 });
