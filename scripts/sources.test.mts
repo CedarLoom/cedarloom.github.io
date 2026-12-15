@@ -17,7 +17,7 @@ test('readmeLinks points relative links at the release tag and keeps the rest', 
     ],
   };
   readmeLinks({bases: {'orca-cswap.md': {repo: 'CedarLoom/orca-cswap', tag: 'v0.2.1'}}})(tree, {path: '/site/generated/readmes/orca-cswap.md'});
-  assert.deepEqual(JSON.parse(JSON.stringify(tree)).children.map((n: {url?: string; children?: {url: string}[]}) => n.url ?? n.children?.[0].url), [
+  assert.deepEqual(JSON.parse(JSON.stringify(tree)).children.map((n: {url?: string; children?: {url: string}[]}) => n.url ?? n.children?.[0]?.url), [
     'https://github.com/CedarLoom/orca-cswap/blob/v0.2.1/AGENTS.md',
     'https://github.com/CedarLoom/orca-cswap/blob/v0.2.1/docs/setup.md#install',
     'https://github.com/CedarLoom/orca-cswap/blob/v0.2.1/LICENSE',
