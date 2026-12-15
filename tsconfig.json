@@ -13,6 +13,9 @@
     },
     "skipLibCheck": true,
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     // Node runs the scripts with their .mts imports as written
     "allowImportingTsExtensions": true
   },

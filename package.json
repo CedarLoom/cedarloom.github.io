@@ -7,7 +7,7 @@
     "build": "docusaurus build && pagefind --site build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "typecheck": "tsc",
+    "typecheck": "node scripts/tsconfig-standard.mjs && tsc",
     "test": "node --test scripts/*.test.mts"
   },
   "dependencies": {
