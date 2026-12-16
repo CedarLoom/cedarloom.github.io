@@ -131,7 +131,7 @@ export default function Home(): ReactNode {
             Acknowledgements
           </Heading>
           <p className={styles.sectionLead}>Hand-picked projects and research whose ideas shaped CedarLoom.</p>
-          <ul className={`${styles.cards} ${styles.acknowledgements}`}>
+          <ul className={`${styles.cards} ${styles.pairs}`}>
             {acknowledgements.map(({name, url, note, repositories}) => (
               <li key={url} className={styles.card}>
                 <div className={styles.cardBody}>
