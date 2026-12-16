@@ -72,10 +72,6 @@
   color: var(--cl-ink-2);
 }
 
-.acknowledgements {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .card {
   margin: 0;
   border: 1px solid var(--cl-line);
