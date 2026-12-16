@@ -85,6 +85,7 @@ export default async (): Promise<Config> => {
       footer: {
         links: [
           ...siteLinks,
+          {label: 'Acknowledgements', to: '/#acknowledgements'},
           {label: 'GitHub', href: repo, target: '_self'},
           {label: 'License', href: `${repo}/blob/main/LICENSE`, target: '_self'},
         ],
