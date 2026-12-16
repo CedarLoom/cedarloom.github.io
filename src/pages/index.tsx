@@ -4,7 +4,18 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
+import acknowledgementsData from '../data/acknowledgements.json';
 import styles from './index.module.css';
+
+type Acknowledgement = {
+  readonly name: string;
+  readonly url: string;
+  readonly note: string;
+  readonly repositories: readonly string[];
+};
+
+// Curated by the owner only; no automatic sources.
+const acknowledgements: readonly Acknowledgement[] = acknowledgementsData;
 
 // Each claim matches the CedarLoom README and docs in CedarLoom/cedarloom.
 const benefits = [
@@ -111,6 +122,37 @@ export default function Home(): ReactNode {
                   <span className={styles.cardMeta}>{href.startsWith('/') ? `cedarloom.github.io${href}` : href.replace(/^https:\/\//, '')}</span>
                   <span className={styles.cardText}>{text}</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className={styles.section}>
+          <Heading as="h2" id="acknowledgements">
+            Acknowledgements
+          </Heading>
+          <p className={styles.sectionLead}>Hand-picked projects and research whose ideas shaped CedarLoom.</p>
+          <ul className={`${styles.cards} ${styles.acknowledgements}`}>
+            {acknowledgements.map(({name, url, note, repositories}) => (
+              <li key={url} className={styles.card}>
+                <div className={styles.cardBody}>
+                  <Heading as="h3" className={styles.cardTitle}>
+                    <Link href={url} target="_self">
+                      {name}
+                    </Link>
+                  </Heading>
+                  <span className={styles.cardMeta}>
+                    In{' '}
+                    {repositories.map((repo, i) => (
+                      <span key={repo}>
+                        {i > 0 && ', '}
+                        <Link href={`https://github.com/${repo}`} target="_self">
+                          {repo}
+                        </Link>
+                      </span>
+                    ))}
+                  </span>
+                  <span className={styles.cardText}>{note}</span>
+                </div>
               </li>
             ))}
           </ul>

@@ -1,0 +1,8 @@
+[
+  {
+    "name": "concurrent.cd",
+    "url": "https://concurrent.cd/",
+    "note": "Its research on concurrent delivery, where humans and coding agents coordinate and ship software together, informs CedarLoom's workflow design.",
+    "repositories": ["CedarLoom/cedarloom"]
+  }
+]
