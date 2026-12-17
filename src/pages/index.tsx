@@ -66,12 +66,14 @@ const more = [
 // Each text and Experimental tag matches the product's README; a feature without a tag is Stable there.
 const products: readonly {
   readonly name: string;
+  readonly docs: string;
   readonly text: string;
   readonly more: ReactNode;
   readonly experimental: readonly string[];
 }[] = [
   {
     name: 'second-brain',
+    docs: 'https://cedarloom.github.io/vault/second-brain',
     text: 'A personal work brain in a local Markdown vault, kept by your coding agent.',
     more: 'One plugin for Claude Code, Codex, Antigravity and Copilot CLI. It keeps projects, people, commitments and decisions.',
     experimental: [
@@ -84,6 +86,7 @@ const products: readonly {
   },
   {
     name: 'wiki',
+    docs: 'https://cedarloom.github.io/vault/wiki',
     text: 'Shared team knowledge base for coding agents: a reviewed Markdown wiki in git on cvault.',
     more: (
       <>
@@ -102,6 +105,7 @@ const products: readonly {
   },
   {
     name: 'vault',
+    docs: 'https://cedarloom.github.io/vault/cli',
     text: 'Write gateway for Markdown vaults in git: lock, block ids, sources, rules screen, commits.',
     more: (
       <>
@@ -163,24 +167,32 @@ export default function Home(): ReactNode {
           </Heading>
           <p className={styles.sectionLead}>
             Your coding agent files what you learn at work into Markdown in git: second-brain for you, wiki for your team,
-            both through vault. Each feature is Stable unless tagged Experimental.
+            both through vault in{' '}
+            <Link href="https://github.com/CedarLoom/vault" target="_self">
+              CedarLoom/vault
+            </Link>
+            , with shared{' '}
+            <Link href="https://cedarloom.github.io/vault/" target="_self">
+              docs
+            </Link>
+            . Each feature is Stable unless tagged Experimental.
           </p>
           <ul className={styles.cards}>
-            {products.map(({name, text, more, experimental}) => (
+            {products.map(({name, docs, text, more, experimental}) => (
               <li key={name} className={styles.card}>
                 <div className={styles.cardBody}>
                   <Heading as="h3" className={styles.cardTitle}>
-                    <Link href={`https://cedarloom.github.io/${name}/`} target="_self">
+                    <Link href={docs} target="_self">
                       {name}
                     </Link>
                   </Heading>
                   <span className={styles.cardMeta}>
-                    <Link href={`https://cedarloom.github.io/${name}/`} target="_self">
+                    <Link href={docs} target="_self">
                       Docs
                     </Link>
                     {' · '}
-                    <Link href={`https://github.com/CedarLoom/${name}`} target="_self">
-                      CedarLoom/{name}
+                    <Link href="https://github.com/CedarLoom/vault" target="_self">
+                      CedarLoom/vault
                     </Link>
                   </span>
                   <span className={styles.cardText}>{text}</span>

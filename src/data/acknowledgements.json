@@ -8,8 +8,8 @@
   {
     "name": "Andrej Karpathy's LLM Wiki",
     "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
-    "note": "Its pattern of an agent-maintained Markdown knowledge base shaped CedarLoom's second-brain and wiki repositories.",
-    "repositories": ["CedarLoom/second-brain", "CedarLoom/wiki"]
+    "note": "Its pattern of an agent-maintained Markdown knowledge base shaped CedarLoom's second-brain and wiki packs in CedarLoom/vault.",
+    "repositories": ["CedarLoom/vault"]
   },
   {
     "name": "ccusage",
@@ -35,8 +35,7 @@
     "note": "Its open skill directory and front matter specification is the format every CedarLoom repository with skills follows.",
     "repositories": [
       "CedarLoom/cedarloom",
-      "CedarLoom/second-brain",
-      "CedarLoom/wiki",
+      "CedarLoom/vault",
       "CedarLoom/career",
       "CedarLoom/skills"
     ]
