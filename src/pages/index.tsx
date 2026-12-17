@@ -202,7 +202,7 @@ export default function Home(): ReactNode {
         </section>
         <section className={styles.section}>
           <Heading as="h2">More from CedarLoom</Heading>
-          <ul className={`${styles.cards} ${styles.pairs}`}>
+          <ul className={styles.cards}>
             {more.map(({title, href, text}) => (
               <li key={title} className={`${styles.card} ${styles.linked}`}>
                 <Link href={href} target="_self" className={styles.cardBody}>
