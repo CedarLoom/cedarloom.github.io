@@ -61,10 +61,55 @@ const more = [
     href: '/integrations/',
     text: 'CedarLoom, Ponytail and claude-swap in Orca, an app for running coding agents.',
   },
+];
+
+// Each text and Experimental tag matches the product's README; a feature without a tag is Stable there.
+const products: readonly {
+  readonly name: string;
+  readonly text: string;
+  readonly more: ReactNode;
+  readonly experimental: readonly string[];
+}[] = [
   {
-    title: 'Second Brain',
-    href: 'https://github.com/CedarLoom/second-brain',
-    text: 'A local Markdown second brain for work: notes, tasks, people and follow-ups from your agents.',
+    name: 'second-brain',
+    text: 'A personal work brain in a local Markdown vault, kept by your coding agent.',
+    more: 'One plugin for Claude Code, Codex, Antigravity and Copilot CLI. It keeps projects, people, commitments and decisions.',
+    experimental: [
+      'Goals, rules and agent setup steps',
+      'Session hooks in Codex, Antigravity and Copilot CLI',
+      'Obsidian views',
+      'Web Clipper template',
+      'Hermes runtime and schedule',
+    ],
+  },
+  {
+    name: 'wiki',
+    text: 'Shared team knowledge base for coding agents: a reviewed Markdown wiki in git on cvault.',
+    more: (
+      <>
+        One plugin for Claude Code, Codex, Antigravity and Copilot CLI, with four skills: <code>wiki-setup</code>,{' '}
+        <code>wiki-ingest</code>, <code>wiki-ask</code> and <code>wiki-lint</code>.
+      </>
+    ),
+    experimental: [
+      'Team review pull requests',
+      'Ask write-back as a JSON Canvas',
+      'Promote a record by hand',
+      'Obsidian views',
+      'Web Clipper template',
+      'Scheduled ingest and lint with Hermes',
+    ],
+  },
+  {
+    name: 'vault',
+    text: 'Write gateway for Markdown vaults in git: lock, block ids, sources, rules screen, commits.',
+    more: (
+      <>
+        The <code>cvault</code> CLI that second-brain and wiki write through. Install it with{' '}
+        <code>npm install --global @cedarloom/vault</code>.
+      </>
+    ),
+    experimental: ['shared and team profiles', 'cvault daily msg'],
   },
 ];
 
@@ -107,6 +152,49 @@ export default function Home(): ReactNode {
                     {title}
                   </Heading>
                   <span className={styles.cardText}>{text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className={styles.section}>
+          <Heading as="h2" id="work-knowledge">
+            Work knowledge in Markdown
+          </Heading>
+          <p className={styles.sectionLead}>
+            Your coding agent files what you learn at work into Markdown in git: second-brain for you, wiki for your team,
+            both through vault. Each feature is Stable unless tagged Experimental.
+          </p>
+          <ul className={styles.cards}>
+            {products.map(({name, text, more, experimental}) => (
+              <li key={name} className={styles.card}>
+                <div className={styles.cardBody}>
+                  <Heading as="h3" className={styles.cardTitle}>
+                    <Link href={`https://cedarloom.github.io/${name}/`} target="_self">
+                      {name}
+                    </Link>
+                  </Heading>
+                  <span className={styles.cardMeta}>
+                    <Link href={`https://cedarloom.github.io/${name}/`} target="_self">
+                      Docs
+                    </Link>
+                    {' · '}
+                    <Link href={`https://github.com/CedarLoom/${name}`} target="_self">
+                      CedarLoom/{name}
+                    </Link>
+                  </span>
+                  <span className={styles.cardText}>{text}</span>
+                  <span className={styles.cardText}>{more}</span>
+                  <span className={styles.cardMeta} id={`${name}-experimental`}>
+                    Experimental
+                  </span>
+                  <ul className={styles.tags} aria-labelledby={`${name}-experimental`}>
+                    {experimental.map((feature) => (
+                      <li key={feature} className={styles.tag}>
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </li>
             ))}

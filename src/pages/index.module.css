@@ -115,3 +115,27 @@
   font-size: var(--cl-type-small-font-size);
   line-height: var(--cl-type-small-line-height);
 }
+
+.cardText code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--cl-line);
+  border-radius: var(--cl-radius-sm);
+  color: var(--cl-ink-2);
+  font-size: var(--cl-type-small-font-size);
+}
