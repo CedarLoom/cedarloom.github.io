@@ -63,7 +63,7 @@ const more = [
   },
 ];
 
-// Each text and Experimental tag matches the product's README; a feature without a tag is Stable there.
+// Each text and Experimental tag matches CedarLoom/vault docs; a feature without a tag is Stable there.
 const products: readonly {
   readonly name: string;
   readonly docs: string;
@@ -74,46 +74,39 @@ const products: readonly {
   {
     name: 'second-brain',
     docs: 'https://cedarloom.github.io/vault/second-brain',
-    text: 'A personal work brain in a local Markdown vault, kept by your coding agent.',
-    more: 'One plugin for Claude Code, Codex, Antigravity and Copilot CLI. It keeps projects, people, commitments and decisions.',
-    experimental: [
-      'Goals, rules and agent setup steps',
-      'Session hooks in Codex, Antigravity and Copilot CLI',
-      'Obsidian views',
-      'Web Clipper template',
-      'Hermes runtime and schedule',
-    ],
+    text: 'Personal prose-note vault on Hermes Agent, Obsidian, and git: topics, hubs, decisions, research, and daily notes with sources and confidence.',
+    more: (
+      <>
+        One plugin pack for Claude Code, Codex, Antigravity, and Copilot CLI. Includes five skills (<code>brain-setup</code>,{' '}
+        <code>brain-ingest</code>, <code>brain-daily</code>, <code>brain-weekly</code>, and <code>brain-ask</code>) and
+        one <code>SessionStart</code> capture hook.
+      </>
+    ),
+    experimental: ['Hermes Agent live execution', 'Copilot CLI live plugin install', 'Windows support'],
   },
   {
     name: 'wiki',
     docs: 'https://cedarloom.github.io/vault/wiki',
-    text: 'Shared team knowledge base for coding agents: a reviewed Markdown wiki in git on cvault.',
+    text: 'Team-only reviewed Markdown knowledge base in git with review branches, pull requests, CI checks, and screened UTF-8 sources up to 256 KB.',
     more: (
       <>
-        One plugin for Claude Code, Codex, Antigravity and Copilot CLI, with four skills: <code>wiki-setup</code>,{' '}
-        <code>wiki-ingest</code>, <code>wiki-ask</code> and <code>wiki-lint</code>.
+        One plugin pack for Claude Code, Codex, Antigravity, and Copilot CLI. Includes four skills (<code>wiki-setup</code>,{' '}
+        <code>wiki-ingest</code>, <code>wiki-ask</code>, and <code>wiki-lint</code>) and no hooks.
       </>
     ),
-    experimental: [
-      'Team review pull requests',
-      'Ask write-back as a JSON Canvas',
-      'Promote a record by hand',
-      'Obsidian views',
-      'Web Clipper template',
-      'Scheduled ingest and lint with Hermes',
-    ],
+    experimental: ['Hermes Agent live execution', 'Copilot CLI live plugin install', 'Windows support'],
   },
   {
     name: 'vault',
     docs: 'https://cedarloom.github.io/vault/cli',
-    text: 'Write gateway for Markdown vaults in git: lock, block ids, sources, rules screen, commits.',
+    text: 'Slim 7-command cvault CLI for Markdown vaults in git: typed personal and team presets, screening, a pre-commit hook, and CI checks.',
     more: (
       <>
-        The <code>cvault</code> CLI that second-brain and wiki write through. Install it with{' '}
-        <code>npm install --global @cedarloom/vault</code>.
+        <code>@cedarloom/vault</code> 2.0.0 requires Node.js 22 or later and depends only on <code>yaml</code>. Install
+        with <code>npm install -g --ignore-scripts @cedarloom/vault@2</code>.
       </>
     ),
-    experimental: ['shared and team profiles', 'cvault daily msg'],
+    experimental: ['Windows support'],
   },
 ];
 
@@ -166,8 +159,8 @@ export default function Home(): ReactNode {
             Work knowledge in Markdown
           </Heading>
           <p className={styles.sectionLead}>
-            Your coding agent files what you learn at work into Markdown in git: second-brain for you, wiki for your team,
-            both through vault in{' '}
+            Your coding agent files what you learn at work into Markdown on Hermes Agent, Obsidian, and git: second-brain
+            for you, wiki for your team, both through vault in{' '}
             <Link href="https://github.com/CedarLoom/vault" target="_self">
               CedarLoom/vault
             </Link>
