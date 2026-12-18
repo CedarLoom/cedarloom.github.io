@@ -1,6 +1,6 @@
 name: CodeQL
 
-# The codeql job of templates/ci.yml of LandinHaus/workflows, in a workflow of its own next to checks.yml. It is no
+# The codeql job of templates/ci.yml of LandinHaus/workflows, in a workflow of its own next to ci.yml. It is no
 # required check: the ruleset's code scanning rule enforces its result.
 on:
   push:

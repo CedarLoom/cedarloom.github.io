@@ -1,0 +1,54 @@
+name: CI
+
+# One required check: `check`. The shared gates (workflow lint, zizmor, typos, dependency review, title) come from
+# LandinHaus/workflows; `site` runs the type check, tests and the production build.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize]
+  schedule:
+    - cron: '37 5 * * 1' # Monday 05:37, zizmor on unchanged code
+      timezone: Europe/Berlin
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gates:
+    permissions: { contents: read, pull-requests: read }
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@9dc07bb8bfc8eb37087a3ee9f9bc2ba8ec3aeca0 # v0.14.1
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.24.0
+      # No install scripts: the site needs none.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      # The build fetches the brand files and the READMEs; the token lifts the anonymous API rate limit.
+      # onBrokenLinks is `throw`: a broken link fails the build. A broken anchor warns.
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
+  check:
+    if: always()
+    needs: [gates, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
