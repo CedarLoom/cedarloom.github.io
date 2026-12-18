@@ -5,11 +5,11 @@ import {fetchSources, generated, plugins, programs, readmeLinks} from './scripts
 const site = 'https://cedarloom.github.io/';
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 
-// An async config creator, so the build fetches the brand files and the READMEs first.
+// An async config creator, so the build gathers the brand files and the READMEs first.
 export default async (): Promise<Config> => {
   const {sites, readmes} = await fetchSources();
-  // The CedarLoom sites from brand/sites.json, in their order, each in the same tab. Home and the Integrations (the hub
-  // and plugin pages) are this site's own pages.
+  // The CedarLoom sites from the sites.json of @cedarloom/design-tokens, in their order, each in the same tab. Home and
+  // the Integrations (the hub and plugin pages) are this site's own pages.
   const siteLinks = sites
     .sort((a, b) => a.order - b.order)
     .map(({label, url}) =>

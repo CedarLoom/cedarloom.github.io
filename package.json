@@ -7,10 +7,11 @@
     "build": "docusaurus build && pagefind --site build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "typecheck": "node scripts/tsconfig-standard.mjs && tsc",
+    "typecheck": "tsconfig-standard && tsc",
     "test": "node --test scripts/*.test.mts"
   },
   "dependencies": {
+    "@cedarloom/design-tokens": "https://github.com/CedarLoom/cedarloom/releases/download/v0.52.0/cedarloom-design-tokens-0.52.0.tgz",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/types": "3.10.2",
+    "@landinhaus/workflows": "github:LandinHaus/workflows#v0.13.2",
     "@types/react": "19.3.4",
     "pagefind": "1.6.0",
     "typescript": "7.0.2"
