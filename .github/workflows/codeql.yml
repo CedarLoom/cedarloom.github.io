@@ -1,0 +1,22 @@
+name: CodeQL
+
+# The codeql job of templates/ci.yml of LandinHaus/workflows, in a workflow of its own next to checks.yml. It is no
+# required check: the ruleset's code scanning rule enforces its result.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  schedule:
+    - cron: '37 5 * * 1' # Monday 05:37, CodeQL on unchanged code
+      timezone: Europe/Berlin
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  codeql:
+    permissions: { security-events: write, contents: read, actions: read }
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@26a015fdbdebcbe478a0db3e9e61f849138b4617 # v0.14.0
+    with:
+      languages: '["actions", "javascript-typescript"]'
