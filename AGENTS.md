@@ -11,7 +11,7 @@
 
 ## Repo rules
 
-- The brand tokens, fonts, logos and `sites.json` come from `@cedarloom/design-tokens`, a release tarball of CedarLoom/cedarloom pinned in `package.json`. `src/css/custom.css` imports its `tokens.css`, which loads the fonts.
+- The brand tokens, fonts, logos and `sites.json` come from `@cedarloom/brand`, pinned to an exact version in `package.json`. `src/css/custom.css` imports its `tokens.css`, which loads the fonts.
 - The build gathers what it shows (`scripts/sources.mts`): it copies the logos from the package and fetches each Orca plugin's README at its newest release. Nothing gathered is committed; it lands in `generated/`.
 - A brand change reaches this site when `package.json` moves to the tarball of a release that has it.
 - The Pages workflow deploys from `main` on each push, daily and on `workflow_dispatch`, so a new release of a fetched README appears without a commit here.
