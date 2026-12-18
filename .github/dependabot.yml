@@ -1,7 +1,7 @@
 # Version updates for the `uses:` pins (SHA plus version comment) and package.json. Not covered, bumped by hand:
 # node-version, the actionlint and ShellCheck release pins and checksums and the zizmor version input in the workflows,
-# overrides in package.json, and the brand commit in scripts/sources.mts. Each version update waits until the release is
-# 3 days old (cooldown); security updates are not delayed.
+# overrides in package.json, and the @cedarloom/design-tokens tarball URL and @landinhaus/workflows tag in package.json.
+# Each version update waits until the release is 3 days old (cooldown); security updates are not delayed.
 # Each group takes minor and patch updates only: a major opens its own pull request per dependency, so it gets its own
 # review and a failing major does not hold back the patches, unless five version-update pull requests of the entry are
 # open: GitHub's default limit then holds back new ones, the group included, until one is merged or closed.

@@ -1,23 +1,14 @@
-// Fetches what the site is built from into generated/: the brand files of CedarLoom/cedarloom at one pinned commit, and
-// each Orca plugin's README at its newest release. The build reads only generated/, so a build is as fresh as its fetch.
-import {mkdir, rm, writeFile} from 'node:fs/promises';
+// Gathers what the site is built from into generated/: the logos the site serves as static files, copied from the
+// @cedarloom/design-tokens package, and each Orca plugin's README, fetched at its newest release. The build reads only
+// generated/, so a build is as fresh as its fetch.
+import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
 
-// The commit of CedarLoom/cedarloom the brand tokens, fonts, logos and brand/sites.json come from. Move it to take a
-// brand change.
-const brandCommit = 'afc5106df8aad3b7ed6ff0aa5bcebf64584481cc';
+const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarloom/design-tokens/${file}`);
 
-const brandFiles = [
-  'tokens.css',
-  'cedarloom-icon.svg',
-  'cedarloom-light.svg',
-  'cedarloom-dark.svg',
-  'cedarloom-light-1280x640.png',
-  'fonts/albert-sans-latin-wght-normal.woff2',
-  'fonts/albert-sans-latin-wght-italic.woff2',
-  'fonts/albert-sans-latin-ext-wght-normal.woff2',
-  'fonts/albert-sans-latin-ext-wght-italic.woff2',
-];
+// The package files the site serves at its root: the favicon, the logos and the social card.
+const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
 
 // The programs the plugins are for. A new program needs an entry here and its plugins below, no code.
 export const programs: Record<string, {url: string}> = {
@@ -52,7 +43,7 @@ function api(path: string): Promise<Response> {
   });
 }
 
-async function save(path: string, body: string | Uint8Array): Promise<void> {
+async function save(path: string, body: string): Promise<void> {
   await mkdir(dirname(path), {recursive: true});
   await writeFile(path, body);
 }
@@ -83,14 +74,9 @@ async function fetchReadme({name, program}: (typeof plugins)[number]): Promise<R
 
 export async function fetchSources(): Promise<{sites: Site[]; readmes: Readme[]}> {
   await rm(generated, {recursive: true, force: true});
-  const brand = `https://raw.githubusercontent.com/CedarLoom/cedarloom/${brandCommit}/brand`;
-  await Promise.all(
-    brandFiles.map(async (path) => {
-      const bytes = new Uint8Array(await (await get(`${brand}/${path}`)).arrayBuffer());
-      await save(join(generated, 'brand', path), bytes);
-    }),
-  );
-  const sites: Site[] = JSON.parse(await (await get(`${brand}/sites.json`)).text());
+  await mkdir(join(generated, 'brand'), {recursive: true});
+  await Promise.all(brandFiles.map((file) => copyFile(brand(file), join(generated, 'brand', file))));
+  const sites: Site[] = JSON.parse(await readFile(brand('sites.json'), 'utf8'));
   return {sites, readmes: await Promise.all(plugins.map(fetchReadme))};
 }
 
