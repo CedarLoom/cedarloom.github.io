@@ -48,7 +48,7 @@ const benefits = [
 const more = [
   {
     title: 'App',
-    href: 'https://cedarloom.github.io/app/',
+    href: 'https://cedarloom.github.io/cedarloom/app',
     text: 'Your project and the watcher in your browser: every issue from ready to merged, the tokens per merged change, and runs you can undo.',
   },
   {

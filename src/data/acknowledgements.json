@@ -15,7 +15,7 @@
     "name": "ccusage",
     "url": "https://github.com/ccusage/ccusage",
     "note": "CedarLoom tracks tokens without keeping a price table and points users to ccusage for session cost reporting.",
-    "repositories": ["CedarLoom/cedarloom", "CedarLoom/app"]
+    "repositories": ["CedarLoom/cedarloom"]
   },
   {
     "name": "Anthropic session-report plugin",
