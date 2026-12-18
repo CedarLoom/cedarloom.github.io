@@ -8,7 +8,7 @@ const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 // An async config creator, so the build gathers the brand files and the READMEs first.
 export default async (): Promise<Config> => {
   const {sites, readmes} = await fetchSources();
-  // The CedarLoom sites from the sites.json of @cedarloom/design-tokens, in their order, each in the same tab. Home and
+  // The CedarLoom sites from the sites.json of @cedarloom/brand, in their order, each in the same tab. Home and
   // the Integrations (the hub and plugin pages) are this site's own pages.
   const siteLinks = sites
     .sort((a, b) => a.order - b.order)

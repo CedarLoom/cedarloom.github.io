@@ -1,11 +1,11 @@
 // Gathers what the site is built from into generated/: the logos the site serves as static files, copied from the
-// @cedarloom/design-tokens package, and each Orca plugin's README, fetched at its newest release. The build reads only
+// @cedarloom/brand package, and each Orca plugin's README, fetched at its newest release. The build reads only
 // generated/, so a build is as fresh as its fetch.
 import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
 
-const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarloom/design-tokens/${file}`);
+const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarloom/brand/${file}`);
 
 // The package files the site serves at its root: the favicon, the logos and the social card.
 const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
