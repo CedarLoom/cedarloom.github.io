@@ -27,6 +27,6 @@ jobs:
       # The site list comes from @cedarloom/brand. No install scripts: the site needs none.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/live-pages.mts > "$RUNNER_TEMP/pages.txt"
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+      - uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
         with:
-          args: --no-progress --accept '200..=299,403,429' --files-from ${{ runner.temp }}/pages.txt
+          args: --no-progress --accept 200..=299,403,429 --files-from ${{ runner.temp }}/pages.txt
