@@ -1,6 +1,6 @@
 name: CI
 
-# One required check: `check`. The shared gates (workflow lint, zizmor, typos, dependency review, title) come from
+# One required check: `check`. The shared gates (workflow lint, zizmor, dependency review, title) come from
 # LandinHaus/workflows; `site` runs the type check, tests and the production build.
 on:
   pull_request:
