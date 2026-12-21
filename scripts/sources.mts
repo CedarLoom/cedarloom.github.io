@@ -1,6 +1,7 @@
 // Gathers what the site is built from into generated/: the files the site serves at its root (the logos, copied from the
-// @cedarloom/brand package, and releases.json, the release tag of each README it shows) and each Orca plugin's README,
-// fetched at its newest release. The build reads only generated/, so a build is as fresh as its fetch.
+// @cedarloom/brand package, and releases.json, the release tag of each README it shows) and, for each product of the
+// package's products.json without a docs site of its own, its README, fetched at its newest release. The build reads
+// only generated/, so a build is as fresh as its fetch.
 import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
@@ -10,20 +11,19 @@ const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarlo
 // The package files the site serves at its root: the favicon, the logos and the social card.
 const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
 
-// The programs the plugins are for. A new program needs an entry here and its plugins below, no code.
-export const programs: Record<string, {url: string}> = {
-  Orca: {url: 'https://github.com/stablyai/orca'},
-};
+// The hub's address. A product whose repository has no GitHub Pages site has its docs here, at /<repository name>/.
+export const hub = 'https://cedarloom.github.io/';
 
-// Each is served at /<name>/ and listed in the hub at /integrations/ with its program.
-export const plugins: {name: string; program: string}[] = [
-  {name: 'orca-cedarloom', program: 'Orca'},
-  {name: 'orca-ponytail', program: 'Orca'},
-  {name: 'orca-cswap', program: 'Orca'},
-];
+// products.json of @cedarloom/brand: every CedarLoom product and the programs some plug into, each program's URL.
+export type Product = {name: string; repo: string; docs: string; status?: 'experimental'; program?: string};
+export type Products = {programs: Record<string, string>; products: Product[]};
+// A product as the site shows it: with its repository's description, and the release tag of the README the hub
+// publishes for it, when it has no docs site of its own.
+export type Card = Product & {description: string; tag?: string};
 
-export type Site = {label: string; url: string; order: number};
-export type Readme = {name: string; repo: string; tag: string; description: string; program: string};
+export async function readProducts(): Promise<Products> {
+  return JSON.parse(await readFile(brand('products.json'), 'utf8'));
+}
 
 // Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
 // client bundle.
@@ -57,11 +57,9 @@ export function newReleases(shown: Record<string, string>, newest: Record<string
     .map(([repo, tag]) => `${repo} ${tag} -> ${newest[repo]}`);
 }
 
-// The address of each CedarLoom docs site, the hub's first: the sites of sites.json that are folders. links.yml checks
-// their pages daily.
+// The address of each CedarLoom docs site, the hub's first. links.yml checks their pages daily.
 export async function docsSites(): Promise<string[]> {
-  const sites: Site[] = JSON.parse(await readFile(brand('sites.json'), 'utf8'));
-  return [...new Set(['https://cedarloom.github.io/', ...sites.map(({url}) => url).filter((url) => url.endsWith('/'))])];
+  return [...new Set([hub, ...(await readProducts()).products.map(({docs}) => docs)])];
 }
 
 // The https pages a site lists in its sitemap.xml, or the site's address alone when it has none. A sitemap that lists
@@ -87,28 +85,34 @@ export function withNote(readme: string, note: string): string {
   return `${title}\n${note}\n\n${readme.slice(title.length)}`;
 }
 
-async function fetchReadme({name, program}: (typeof plugins)[number]): Promise<Readme> {
-  const {url} = programs[program] ?? {};
-  if (!url) throw new Error(`${name}: program ${program} is not in programs`);
-  const repo = `CedarLoom/${name}`;
-  const [tag, meta] = await Promise.all([newestTag(repo), api(`repos/${repo}`).then((r) => r.json())]);
+// The repository's description, and for a repository without a Pages site its README at its newest release, saved as
+// the page /<repository name>/.
+async function fetchCard(product: Product, programs: Products['programs']): Promise<Card> {
+  const {name, repo, program} = product;
+  const meta: {description: string | null; has_pages: boolean} = await (await api(`repos/${repo}`)).json();
+  const card: Card = {...product, description: meta.description ?? ''};
+  if (meta.has_pages) return card;
+  const page = basename(repo);
+  if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} has no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
+  const tag = await newestTag(repo);
   const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
-  const description: string = meta.description ?? '';
   // The note under the title names the source; JSON quoting is valid YAML.
-  const note = `A plugin for [${program}](${url}). Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
-  await save(join(generated, 'readmes', `${name}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${withNote(readme, note)}`);
-  return {name, repo, tag, description, program};
+  const plugin = program ? `A plugin for [${program}](${programs[program]}). ` : '';
+  const note = `${plugin}Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
+  await save(join(generated, 'readmes', `${page}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(card.description)}\n---\n\n${withNote(readme, note)}`);
+  return {...card, tag};
 }
 
-export async function fetchSources(): Promise<{sites: Site[]; readmes: Readme[]}> {
+export async function fetchSources(): Promise<{programs: Products['programs']; products: Card[]}> {
   await rm(generated, {recursive: true, force: true});
   await mkdir(join(generated, 'static'), {recursive: true});
   await Promise.all(brandFiles.map((file) => copyFile(brand(file), join(generated, 'static', file))));
-  const sites: Site[] = JSON.parse(await readFile(brand('sites.json'), 'utf8'));
-  const readmes = await Promise.all(plugins.map(fetchReadme));
+  const {programs, products} = await readProducts();
+  const cards = await Promise.all(products.map((product) => fetchCard(product, programs)));
   // scripts/released.mts reads it from the live site to rebuild after a new release.
-  await save(join(generated, 'static', 'releases.json'), JSON.stringify(Object.fromEntries(readmes.map(({repo, tag}) => [repo, tag]))));
-  return {sites, readmes};
+  const releases = Object.fromEntries(cards.flatMap(({repo, tag}) => (tag ? [[repo, tag]] : [])));
+  await save(join(generated, 'static', 'releases.json'), JSON.stringify(releases));
+  return {programs, products: cards};
 }
 
 type Node = {type: string; url?: string; identifier?: string; value?: string; children?: Node[]};
