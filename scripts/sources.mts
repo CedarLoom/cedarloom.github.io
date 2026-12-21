@@ -64,12 +64,12 @@ export async function docsSites(): Promise<string[]> {
   return [...new Set(['https://cedarloom.github.io/', ...sites.map(({url}) => url).filter((url) => url.endsWith('/'))])];
 }
 
-// The pages a site lists in its sitemap.xml, or the site's address alone when it has none.
+// The https pages a site lists in its sitemap.xml, or the site's address alone when it has none.
 export async function sitePages(site: string): Promise<string[]> {
   const response = await fetch(`${site}sitemap.xml`, {signal: AbortSignal.timeout(30_000)});
   if (response.status === 404) return [site];
   if (!response.ok) throw new Error(`${site}sitemap.xml: HTTP ${response.status}`);
-  return [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, page]) => page!);
+  return [...(await response.text()).matchAll(/<loc>(https:\/\/[^<\s]+)<\/loc>/g)].map(([, page]) => page!.replaceAll('&amp;', '&'));
 }
 
 async function save(path: string, body: string): Promise<void> {

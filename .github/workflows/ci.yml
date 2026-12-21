@@ -45,11 +45,12 @@ jobs:
         run: npm run build
       # Every link of the built site, external ones too: a root-relative link resolves in build/. The site's own absolute
       # URLs (canonical and alternate links, links into the other docs sites) are left out: a page this pull request adds
-      # is not live before the merge. The daily live check covers them.
+      # is not live before the merge. The daily live check (links.yml) covers them. 403 and 429 count as reachable, as
+      # there.
       - name: Links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --root-dir ${{ github.workspace }}/build --exclude '^https://cedarloom\.github\.io/' 'build/**/*.html'
+          args: --no-progress --accept '200..=299,403,429' --root-dir ${{ github.workspace }}/build --exclude '^https://cedarloom\.github\.io/' 'build/**/*.html'
   check:
     if: always()
     needs: [gates, site]
