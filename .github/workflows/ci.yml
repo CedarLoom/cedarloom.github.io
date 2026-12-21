@@ -43,14 +43,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
-      # Every link of the built site, external ones too: a root-relative link resolves in build/. The site's own absolute
-      # URLs (canonical and alternate links, links into the other docs sites) are left out: a page this pull request adds
-      # is not live before the merge. The daily live check (links.yml) covers them. 403 and 429 count as reachable, as
-      # there.
+      # The links within the built site: a root-relative link resolves in build/. Offline, so an outage elsewhere never
+      # fails a pull request; the daily live check (links.yml) covers every other link.
       - name: Links
         uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
         with:
-          args: --no-progress --accept 200..=299,403,429 --root-dir ${{ github.workspace }}/build --exclude ^https://cedarloom\.github\.io/ build/**/*.html
+          args: --no-progress --offline --root-dir ${{ github.workspace }}/build build/**/*.html
   check:
     if: always()
     needs: [gates, site]

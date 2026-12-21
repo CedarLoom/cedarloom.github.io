@@ -64,12 +64,15 @@ export async function docsSites(): Promise<string[]> {
   return [...new Set(['https://cedarloom.github.io/', ...sites.map(({url}) => url).filter((url) => url.endsWith('/'))])];
 }
 
-// The https pages a site lists in its sitemap.xml, or the site's address alone when it has none.
+// The https pages a site lists in its sitemap.xml, or the site's address alone when it has none. A sitemap that lists
+// none fails: the check would skip the site's pages.
 export async function sitePages(site: string): Promise<string[]> {
   const response = await fetch(`${site}sitemap.xml`, {signal: AbortSignal.timeout(30_000)});
   if (response.status === 404) return [site];
   if (!response.ok) throw new Error(`${site}sitemap.xml: HTTP ${response.status}`);
-  return [...(await response.text()).matchAll(/<loc>(https:\/\/[^<\s]+)<\/loc>/g)].map(([, page]) => page!.replaceAll('&amp;', '&'));
+  const pages = [...(await response.text()).matchAll(/<loc>(https:\/\/[^<\s]+)<\/loc>/g)].map(([, page]) => page!.replaceAll('&amp;', '&'));
+  if (!pages.length) throw new Error(`${site}sitemap.xml lists no https page`);
+  return pages;
 }
 
 async function save(path: string, body: string): Promise<void> {

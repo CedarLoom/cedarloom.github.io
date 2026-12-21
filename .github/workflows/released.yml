@@ -32,7 +32,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/released.mts
-      - if: steps.released.outputs.build == 'true'
+      # Also after a failed lookup: the repositories read still start the build.
+      - if: ${{ !cancelled() && steps.released.outputs.build == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
