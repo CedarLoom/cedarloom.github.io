@@ -36,7 +36,7 @@ export async function get(url: string, init?: RequestInit): Promise<Response> {
 }
 
 // The API allows 60 anonymous requests an hour per address; GITHUB_TOKEN, set in CI, lifts that.
-export function api(path: string): Promise<Response> {
+function api(path: string): Promise<Response> {
   const token = process.env.GITHUB_TOKEN;
   return get(`https://api.github.com/${path}`, {
     headers: {accept: 'application/vnd.github+json', ...(token ? {authorization: `Bearer ${token}`} : {})},
@@ -55,6 +55,21 @@ export function newReleases(shown: Record<string, string>, newest: Record<string
   return Object.entries(shown)
     .filter(([repo, tag]) => newest[repo] !== tag)
     .map(([repo, tag]) => `${repo} ${tag} -> ${newest[repo]}`);
+}
+
+// The address of each CedarLoom docs site, the hub's first: the sites of sites.json that are folders. links.yml checks
+// their pages daily.
+export async function docsSites(): Promise<string[]> {
+  const sites: Site[] = JSON.parse(await readFile(brand('sites.json'), 'utf8'));
+  return [...new Set(['https://cedarloom.github.io/', ...sites.map(({url}) => url).filter((url) => url.endsWith('/'))])];
+}
+
+// The pages a site lists in its sitemap.xml, or the site's address alone when it has none.
+export async function sitePages(site: string): Promise<string[]> {
+  const response = await fetch(`${site}sitemap.xml`, {signal: AbortSignal.timeout(30_000)});
+  if (response.status === 404) return [site];
+  if (!response.ok) throw new Error(`${site}sitemap.xml: HTTP ${response.status}`);
+  return [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, page]) => page!);
 }
 
 async function save(path: string, body: string): Promise<void> {

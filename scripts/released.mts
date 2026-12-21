@@ -1,6 +1,6 @@
 // Run hourly by .github/workflows/released.yml: compares the release tags the live site shows (its releases.json,
 // written by scripts/sources.mts) with each repository's newest release, and prints `build=true` to GITHUB_OUTPUT when
-// one is newer, so the workflow starts the Pages build.
+// one differs, so the workflow starts the Pages build.
 import {appendFile} from 'node:fs/promises';
 import {get, newestTag, newReleases} from './sources.mts';
 

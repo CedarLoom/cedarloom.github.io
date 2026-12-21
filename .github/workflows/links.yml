@@ -1,0 +1,32 @@
+name: Links
+
+# Daily: checks every link on every page of every live CedarLoom docs site, the hub's included (scripts/live-pages.mts
+# reads each site's sitemap.xml). Pull requests check the built hub in ci.yml. 403 and 429 count as reachable: sites that
+# refuse robots or limit the rate answer with them.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  links:
+    if: github.repository == 'CedarLoom/cedarloom.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.24.0
+      # The site list comes from @cedarloom/brand. No install scripts: the site needs none.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/live-pages.mts > "$RUNNER_TEMP/pages.txt"
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --accept '200..=299,403,429' --files-from ${{ runner.temp }}/pages.txt
