@@ -1,21 +1,20 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {fetchSources, generated, plugins, programs, readmeLinks} from './scripts/sources.mts';
+import {fetchSources, generated, hub, readmeLinks} from './scripts/sources.mts';
 
-const site = 'https://cedarloom.github.io/';
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 
 // An async config creator, so the build gathers the brand files and the READMEs first.
 export default async (): Promise<Config> => {
-  const {sites, readmes} = await fetchSources();
-  // The CedarLoom sites from the sites.json of @cedarloom/brand, in their order, each in the same tab. Home and
-  // the Integrations (the hub and plugin pages) are this site's own pages.
-  const siteLinks = sites
-    .sort((a, b) => a.order - b.order)
-    .map(({label, url}) =>
-      url === site || url === `${site}integrations/` ? {label, to: url.slice(site.length - 1)} : {label, href: url, target: '_self'},
-    );
-  const integrationPages = `^/(integrations|${plugins.map(({name}) => name).join('|')})/`;
+  const {programs, products} = await fetchSources();
+  // The product switcher every CedarLoom site shares: each product of products.json in its order, in the same tab. A
+  // page the hub publishes is a route of this site.
+  const switcher = products.map(({name, docs, status, page}) => {
+    const label = status === 'experimental' ? `${name} (Experimental)` : name;
+    return page ? {label, to: `/${page}/`} : {label, href: docs, target: '_self'};
+  });
+  // Integrations is active on its hub page and on the page of each product with a program.
+  const integrationPages = `^/(${['integrations', ...products.flatMap(({page, program}) => (page && program ? [page] : []))].join('|')})/`;
 
   return {
     title: 'CedarLoom',
@@ -43,21 +42,25 @@ export default async (): Promise<Config> => {
     // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
     stylesheets: ['/pagefind/pagefind-component-ui.css'],
     scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],
-    // The hub at /integrations/ lists these.
-    customFields: {plugins: readmes, programs},
+    // The home page shows a card for each product; /integrations/ those with a program.
+    customFields: {products, programs},
     i18n: {defaultLocale: 'en', locales: ['en']},
     presets: [
       [
         'classic',
         {
-          // The READMEs, one page each at /<name>/, with the sidebar of sidebars.ts.
+          // The READMEs the hub publishes, one page each at /<repository name>/, with the sidebar of sidebars.ts.
+          // shortcut: the folder exists only while some product has no Pages site; drop this plugin if none is left.
           docs: {
             path: `${generated}/readmes`,
             routeBasePath: '/',
             sidebarPath: './sidebars.ts',
             breadcrumbs: false,
             beforeDefaultRemarkPlugins: [
-              [readmeLinks, {bases: Object.fromEntries(readmes.map(({name, repo, tag}) => [`${name}.md`, {repo, tag}]))}],
+              [
+                readmeLinks,
+                {bases: Object.fromEntries(products.flatMap(({page, repo, tag}) => (page && tag ? [[`${page}.md`, {repo, tag}]] : [])))},
+              ],
             ],
           },
           blog: false,
@@ -76,16 +79,15 @@ export default async (): Promise<Config> => {
       navbar: {
         title: 'CedarLoom',
         logo: {alt: '', src: 'cedarloom-icon.svg'},
-        items: siteLinks.map((link) => ({
-          ...link,
-          position: 'left' as const,
-          // Home is active on the home page alone, not under every path that starts with /.
-          ...('to' in link && {activeBaseRegex: link.to === '/' ? '^/$' : integrationPages}),
-        })),
+        items: [
+          {type: 'dropdown', label: 'Products', position: 'left', items: switcher},
+          {label: 'Integrations', to: '/integrations/', position: 'left', activeBaseRegex: integrationPages},
+        ],
       },
       footer: {
         links: [
-          ...siteLinks,
+          {label: 'Products', to: '/#products'},
+          {label: 'Integrations', to: '/integrations/'},
           {label: 'Acknowledgements', to: '/#acknowledgements'},
           {label: 'GitHub', href: repo, target: '_self'},
           {label: 'License', href: `${repo}/blob/main/LICENSE`, target: '_self'},

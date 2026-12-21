@@ -1,10 +1,12 @@
 import type {ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import acknowledgementsData from '../data/acknowledgements.json';
+import type {Card} from '../../scripts/sources.mts';
 import styles from './index.module.css';
 
 type Acknowledgement = {
@@ -42,24 +44,6 @@ const benefits = [
   {
     title: 'A record of what went wrong',
     text: 'A mishap log with one file per cause, and a usage report of the tools, skills and subagents your sessions use.',
-  },
-];
-
-const more = [
-  {
-    title: 'App',
-    href: 'https://cedarloom.github.io/cedarloom/app',
-    text: 'Your project and the watcher in your browser: every issue from ready to merged, the tokens per merged change, and runs you can undo.',
-  },
-  {
-    title: 'Directory',
-    href: 'https://cedarloom.github.io/directory/',
-    text: 'Skills and plugins for Claude Code, Codex, Google Antigravity and OpenCode, each with a score from 0 to 100 and a link to its source.',
-  },
-  {
-    title: 'Integrations',
-    href: '/integrations/',
-    text: 'CedarLoom, Ponytail and claude-swap in Orca, an app for running coding agents.',
   },
 ];
 
@@ -111,6 +95,7 @@ const products: readonly {
 ];
 
 export default function Home(): ReactNode {
+  const {products: cards} = useDocusaurusContext().siteConfig.customFields as {products: Card[]};
   return (
     <Layout description="CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. Free and open source.">
       <header className={styles.hero} data-pagefind-body data-pagefind-meta="title:CedarLoom">
@@ -206,15 +191,33 @@ export default function Home(): ReactNode {
           </ul>
         </section>
         <section className={styles.section}>
-          <Heading as="h2">More from CedarLoom</Heading>
+          <Heading as="h2" id="products">
+            Products
+          </Heading>
+          <p className={styles.sectionLead}>
+            Every CedarLoom product keeps its docs with its code, versioned with its releases. Each card links its docs and
+            its repository.
+          </p>
           <ul className={styles.cards}>
-            {more.map(({title, href, text}) => (
-              <li key={title} className={`${styles.card} ${styles.linked}`}>
-                <Link href={href} target="_self" className={styles.cardBody}>
-                  <span className={styles.cardTitle}>{title}</span>
-                  <span className={styles.cardMeta}>{href.startsWith('/') ? `cedarloom.github.io${href}` : href.replace(/^https:\/\//, '')}</span>
-                  <span className={styles.cardText}>{text}</span>
-                </Link>
+            {cards.map(({name, repo, docs, page, description, status, program}) => (
+              <li key={repo} className={styles.card}>
+                <div className={styles.cardBody}>
+                  <Heading as="h3" className={styles.cardTitle}>
+                    <Link {...(page ? {to: `/${page}/`} : {href: docs, target: '_self'})}>{name}</Link>
+                  </Heading>
+                  <span className={styles.cardMeta}>
+                    <Link href={`https://github.com/${repo}`} target="_self">
+                      {repo}
+                    </Link>
+                    {program && ` · For ${program}`}
+                  </span>
+                  <span className={styles.cardText}>{description}</span>
+                  {status === 'experimental' && (
+                    <ul className={styles.tags}>
+                      <li className={styles.tag}>Experimental</li>
+                    </ul>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

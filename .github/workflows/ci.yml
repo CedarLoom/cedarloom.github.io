@@ -21,6 +21,10 @@ jobs:
   gates:
     permissions: { contents: read, pull-requests: read }
     uses: LandinHaus/workflows/.github/workflows/gates.yml@9dc07bb8bfc8eb37087a3ee9f9bc2ba8ec3aeca0 # v0.14.1
+    with:
+      # The CedarLoom brand package: MIT tokens, OFL fonts and the CedarLoom logos under LicenseRef-Brand, which no
+      # SPDX allow-list names. Its owner is this organization.
+      license-allow-packages: pkg:npm/%40cedarloom/brand
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 10
