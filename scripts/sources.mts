@@ -11,7 +11,7 @@ const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarlo
 // The package files the site serves at its root: the favicon, the logos and the social card.
 const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
 
-// The hub's address. A product whose repository has no GitHub Pages site has its docs here, at /<repository name>/.
+// The hub's address. A product whose repository serves no GitHub Pages site has its docs here, at /<repository name>/.
 export const hub = 'https://cedarloom.github.io/';
 
 // products.json of @cedarloom/brand: every CedarLoom product and the programs some plug into, each program's URL.
@@ -89,15 +89,25 @@ export function withNote(readme: string, note: string): string {
   return `${title}\n${note}\n\n${readme.slice(title.length)}`;
 }
 
-// The repository's description, and for a repository without a Pages site its README at its newest release, saved as
-// the page /<repository name>/.
+// Whether a repository serves its own Pages site: Pages is on and its newest github-pages deployment succeeded. Until
+// then the hub keeps its README page, so the docs address stays served while a product moves to its own site.
+async function servesPages(repo: string, hasPages: boolean): Promise<boolean> {
+  if (!hasPages) return false;
+  const [deployment]: {id: number}[] = await (await api(`repos/${repo}/deployments?environment=github-pages&per_page=1`)).json();
+  if (!deployment) return false;
+  const [status]: {state: string}[] = await (await api(`repos/${repo}/deployments/${deployment.id}/statuses?per_page=1`)).json();
+  return status?.state === 'success';
+}
+
+// The repository's description, and for a repository that serves no Pages site its README at its newest release, saved
+// as the page /<repository name>/.
 async function fetchCard(product: Product, programs: Products['programs']): Promise<Card> {
   const {name, repo, program} = product;
   const meta: {description: string | null; has_pages: boolean} = await (await api(`repos/${repo}`)).json();
   const card: Card = {...product, description: meta.description ?? ''};
-  if (meta.has_pages) return card;
+  if (await servesPages(repo, meta.has_pages)) return card;
   const page = basename(repo);
-  if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} has no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
+  if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} serves no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
   const tag = await newestTag(repo);
   const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
   // The note under the title names the source; JSON quoting is valid YAML.
