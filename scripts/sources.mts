@@ -1,6 +1,6 @@
-// Gathers what the site is built from into generated/: the logos the site serves as static files, copied from the
-// @cedarloom/brand package, and each Orca plugin's README, fetched at its newest release. The build reads only
-// generated/, so a build is as fresh as its fetch.
+// Gathers what the site is built from into generated/: the files the site serves at its root (the logos, copied from the
+// @cedarloom/brand package, and releases.json, the release tag of each README it shows) and each Orca plugin's README,
+// fetched at its newest release. The build reads only generated/, so a build is as fresh as its fetch.
 import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
@@ -29,18 +29,32 @@ export type Readme = {name: string; repo: string; tag: string; description: stri
 // client bundle.
 export const generated = 'generated';
 
-async function get(url: string, init?: RequestInit): Promise<Response> {
+export async function get(url: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(url, {...init, signal: AbortSignal.timeout(30_000)});
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response;
 }
 
 // The API allows 60 anonymous requests an hour per address; GITHUB_TOKEN, set in CI, lifts that.
-function api(path: string): Promise<Response> {
+export function api(path: string): Promise<Response> {
   const token = process.env.GITHUB_TOKEN;
   return get(`https://api.github.com/${path}`, {
     headers: {accept: 'application/vnd.github+json', ...(token ? {authorization: `Bearer ${token}`} : {})},
   });
+}
+
+// The newest release tag of a repository.
+export async function newestTag(repo: string): Promise<string> {
+  const {tag_name}: {tag_name?: unknown} = await (await api(`repos/${repo}/releases/latest`)).json();
+  if (typeof tag_name !== 'string') throw new Error(`${repo}: the newest release has no tag`);
+  return tag_name;
+}
+
+// The repositories whose newest release is not the one the site shows, each as `<repo> <shown> -> <newest>`.
+export function newReleases(shown: Record<string, string>, newest: Record<string, string>): string[] {
+  return Object.entries(shown)
+    .filter(([repo, tag]) => newest[repo] !== tag)
+    .map(([repo, tag]) => `${repo} ${tag} -> ${newest[repo]}`);
 }
 
 async function save(path: string, body: string): Promise<void> {
@@ -59,11 +73,7 @@ async function fetchReadme({name, program}: (typeof plugins)[number]): Promise<R
   const {url} = programs[program] ?? {};
   if (!url) throw new Error(`${name}: program ${program} is not in programs`);
   const repo = `CedarLoom/${name}`;
-  const [release, meta] = await Promise.all([
-    api(`repos/${repo}/releases/latest`).then((r) => r.json()),
-    api(`repos/${repo}`).then((r) => r.json()),
-  ]);
-  const tag: string = release.tag_name;
+  const [tag, meta] = await Promise.all([newestTag(repo), api(`repos/${repo}`).then((r) => r.json())]);
   const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
   const description: string = meta.description ?? '';
   // The note under the title names the source; JSON quoting is valid YAML.
@@ -74,10 +84,13 @@ async function fetchReadme({name, program}: (typeof plugins)[number]): Promise<R
 
 export async function fetchSources(): Promise<{sites: Site[]; readmes: Readme[]}> {
   await rm(generated, {recursive: true, force: true});
-  await mkdir(join(generated, 'brand'), {recursive: true});
-  await Promise.all(brandFiles.map((file) => copyFile(brand(file), join(generated, 'brand', file))));
+  await mkdir(join(generated, 'static'), {recursive: true});
+  await Promise.all(brandFiles.map((file) => copyFile(brand(file), join(generated, 'static', file))));
   const sites: Site[] = JSON.parse(await readFile(brand('sites.json'), 'utf8'));
-  return {sites, readmes: await Promise.all(plugins.map(fetchReadme))};
+  const readmes = await Promise.all(plugins.map(fetchReadme));
+  // scripts/released.mts reads it from the live site to rebuild after a new release.
+  await save(join(generated, 'static', 'releases.json'), JSON.stringify(Object.fromEntries(readmes.map(({repo, tag}) => [repo, tag]))));
+  return {sites, readmes};
 }
 
 type Node = {type: string; url?: string; identifier?: string; value?: string; children?: Node[]};

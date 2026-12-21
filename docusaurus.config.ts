@@ -36,9 +36,10 @@ export default async (): Promise<Config> => {
       format: 'detect',
       hooks: {onBrokenMarkdownLinks: 'throw'},
     },
-    // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies. static/ holds
-    // the redirects from /plugins/ and /orca/, the hub's old addresses, to /integrations/.
-    staticDirectories: ['static', `${generated}/brand`],
+    // The logos stay under their own terms in CedarLoom/cedarloom; the site serves the fetched copies, and the
+    // releases.json the build writes. static/ holds the redirects from /plugins/ and /orca/, the hub's old addresses, to
+    // /integrations/.
+    staticDirectories: ['static', `${generated}/static`],
     // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
     stylesheets: ['/pagefind/pagefind-component-ui.css'],
     scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],

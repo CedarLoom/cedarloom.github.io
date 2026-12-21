@@ -43,6 +43,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
+      # Every link of the built site, external ones too: a root-relative link resolves in build/. The 404 page's
+      # canonical URL, /404.html/, is Docusaurus's own and is never served.
+      - name: Links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --root-dir ${{ github.workspace }}/build --exclude-path build/404.html 'build/**/*.html'
   check:
     if: always()
     needs: [gates, site]
