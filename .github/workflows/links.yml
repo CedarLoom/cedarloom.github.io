@@ -28,8 +28,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # A site whose sitemap fails fails the job, after the check of the others.
       - id: pages
-        run: node scripts/live-pages.mts > "$RUNNER_TEMP/pages.txt"
+        run: node scripts/live-pages.mts > pages.txt
       - if: ${{ !cancelled() && steps.pages.outcome != 'skipped' }}
         uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
         with:
-          args: --no-progress --accept 200..=299,403,429 --files-from ${{ runner.temp }}/pages.txt
+          args: --no-progress --accept 200..=299,403,429 --files-from pages.txt

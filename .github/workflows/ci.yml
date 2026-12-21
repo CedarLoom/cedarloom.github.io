@@ -52,7 +52,7 @@ jobs:
       - name: Links
         uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
         with:
-          args: --no-progress --offline --root-dir ${{ github.workspace }}/build build/**/*.html
+          args: --no-progress --offline --root-dir /github/workspace/build build/**/*.html
   check:
     if: always()
     needs: [gates, site]

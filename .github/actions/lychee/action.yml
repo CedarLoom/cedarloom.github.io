@@ -1,27 +1,20 @@
 name: Lychee
-description: Installs the pinned lychee release, checked against its checksum, and runs it with the given arguments.
-# The organization allows only listed actions, and lycheeverse/lychee-action is not one of them: this installs the same
-# binary the action would. The version and checksum are bumped by hand (.github/dependabot.yml).
+description: Runs the pinned lychee release image with the given arguments.
+# The organization allows only listed actions, and lycheeverse/lychee-action is not one of them: this runs lychee's own
+# release image instead, from the Dockerfile beside this file.
 inputs:
   args:
-    description: lychee's arguments, split at spaces, with no quotes and no glob expansion.
+    description: >-
+      lychee's arguments, split at spaces, with no quotes and no glob expansion. The container sees the workspace at
+      /github/workspace, its working directory: give paths relative to it.
     required: true
+  token:
+    description: Lifts GitHub's rate limit on the links to github.com.
+    default: ${{ github.token }}
 runs:
-  using: composite
-  steps:
-    - shell: bash
-      env:
-        VERSION: lychee-v0.24.2
-        SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
-        ARGS: ${{ inputs.args }}
-        # Lifts GitHub's rate limit on the links to github.com.
-        GITHUB_TOKEN: ${{ github.token }}
-      run: |
-        archive="$RUNNER_TEMP/lychee.tar.gz"
-        curl -fsSL -o "$archive" "https://github.com/lycheeverse/lychee/releases/download/$VERSION/lychee-x86_64-unknown-linux-gnu.tar.gz"
-        echo "$SHA256  $archive" | sha256sum -c -
-        tar -xzf "$archive" -C "$RUNNER_TEMP"
-        # Split at spaces only: lychee expands its own glob patterns.
-        set -f
-        # shellcheck disable=SC2086
-        "$RUNNER_TEMP/lychee-x86_64-unknown-linux-gnu/lychee" $ARGS
+  using: docker
+  image: Dockerfile
+  env:
+    GITHUB_TOKEN: ${{ inputs.token }}
+  args:
+    - ${{ inputs.args }}
