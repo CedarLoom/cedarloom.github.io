@@ -28,9 +28,9 @@ export default function Integrations(): ReactNode {
             .
           </p>
           <ul className={`${styles.cards} ${styles.pairs}`}>
-            {plugins.map(({name, docs, description, program, status}) => (
+            {plugins.map(({name, docs, page, description, program, status}) => (
               <li key={name} className={`${styles.card} ${styles.linked}`}>
-                <Link href={docs} target="_self" className={styles.cardBody}>
+                <Link {...(page ? {to: `/${page}/`} : {href: docs, target: '_self'})} className={styles.cardBody}>
                   <span className={styles.cardTitle}>{name}</span>
                   <span className={styles.cardMeta}>
                     For {program}

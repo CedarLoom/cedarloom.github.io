@@ -9,10 +9,12 @@ export default async (): Promise<Config> => {
   const {programs, products} = await fetchSources();
   // The product switcher every CedarLoom site shares: each product of products.json in its order, in the same tab. A
   // page the hub publishes is a route of this site.
-  const switcher = products.map(({name, docs, status, tag}) => {
+  const switcher = products.map(({name, docs, status, page}) => {
     const label = status === 'experimental' ? `${name} (Experimental)` : name;
-    return tag ? {label, to: docs.slice(hub.length - 1)} : {label, href: docs, target: '_self'};
+    return page ? {label, to: `/${page}/`} : {label, href: docs, target: '_self'};
   });
+  // Integrations is active on its hub page and on the page of each product with a program.
+  const integrationPages = `^/(${['integrations', ...products.flatMap(({page, program}) => (page && program ? [page] : []))].join('|')})/`;
 
   return {
     title: 'CedarLoom',
@@ -48,6 +50,7 @@ export default async (): Promise<Config> => {
         'classic',
         {
           // The READMEs the hub publishes, one page each at /<repository name>/, with the sidebar of sidebars.ts.
+          // shortcut: the folder exists only while some product has no Pages site; drop this plugin if none is left.
           docs: {
             path: `${generated}/readmes`,
             routeBasePath: '/',
@@ -56,7 +59,7 @@ export default async (): Promise<Config> => {
             beforeDefaultRemarkPlugins: [
               [
                 readmeLinks,
-                {bases: Object.fromEntries(products.flatMap(({repo, tag}) => (tag ? [[`${repo.split('/')[1]}.md`, {repo, tag}]] : [])))},
+                {bases: Object.fromEntries(products.flatMap(({page, repo, tag}) => (page && tag ? [[`${page}.md`, {repo, tag}]] : [])))},
               ],
             ],
           },
@@ -78,7 +81,7 @@ export default async (): Promise<Config> => {
         logo: {alt: '', src: 'cedarloom-icon.svg'},
         items: [
           {type: 'dropdown', label: 'Products', position: 'left', items: switcher},
-          {label: 'Integrations', to: '/integrations/', position: 'left'},
+          {label: 'Integrations', to: '/integrations/', position: 'left', activeBaseRegex: integrationPages},
         ],
       },
       footer: {

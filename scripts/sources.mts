@@ -17,12 +17,16 @@ export const hub = 'https://cedarloom.github.io/';
 // products.json of @cedarloom/brand: every CedarLoom product and the programs some plug into, each program's URL.
 export type Product = {name: string; repo: string; docs: string; status?: 'experimental'; program?: string};
 export type Products = {programs: Record<string, string>; products: Product[]};
-// A product as the site shows it: with its repository's description, and the release tag of the README the hub
-// publishes for it, when it has no docs site of its own.
-export type Card = Product & {description: string; tag?: string};
+// A product as the site shows it: with its repository's description and, when it has no docs site of its own, the page
+// the hub publishes for it, at /<page>/, from its README at the release tag.
+export type Card = Product & {description: string; page?: string; tag?: string};
 
 export async function readProducts(): Promise<Products> {
-  return JSON.parse(await readFile(brand('products.json'), 'utf8'));
+  const list: Products = JSON.parse(await readFile(brand('products.json'), 'utf8'));
+  for (const {name, program} of list.products) {
+    if (program && !Object.hasOwn(list.programs, program)) throw new Error(`${name}: program ${program} is not in programs`);
+  }
+  return list;
 }
 
 // Relative to the repository root, where npm runs the build: Docusaurus puts its config, these paths too, in the
@@ -100,7 +104,7 @@ async function fetchCard(product: Product, programs: Products['programs']): Prom
   const plugin = program ? `A plugin for [${program}](${programs[program]}). ` : '';
   const note = `${plugin}Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
   await save(join(generated, 'readmes', `${page}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(card.description)}\n---\n\n${withNote(readme, note)}`);
-  return {...card, tag};
+  return {...card, page, tag};
 }
 
 export async function fetchSources(): Promise<{programs: Products['programs']; products: Card[]}> {

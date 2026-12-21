@@ -199,13 +199,11 @@ export default function Home(): ReactNode {
             its repository.
           </p>
           <ul className={styles.cards}>
-            {cards.map(({name, repo, docs, description, status, program}) => (
+            {cards.map(({name, repo, docs, page, description, status, program}) => (
               <li key={repo} className={styles.card}>
                 <div className={styles.cardBody}>
                   <Heading as="h3" className={styles.cardTitle}>
-                    <Link href={docs} target="_self">
-                      {name}
-                    </Link>
+                    <Link {...(page ? {to: `/${page}/`} : {href: docs, target: '_self'})}>{name}</Link>
                   </Heading>
                   <span className={styles.cardMeta}>
                     <Link href={`https://github.com/${repo}`} target="_self">
