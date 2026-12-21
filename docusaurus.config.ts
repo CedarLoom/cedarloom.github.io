@@ -88,6 +88,8 @@ export default async (): Promise<Config> => {
         links: [
           {label: 'Products', to: '/#products'},
           {label: 'Integrations', to: '/integrations/'},
+          // The programs on a CedarLoom site, such as the CedarLoom app.
+          ...Object.entries(programs).flatMap(([label, href]) => (href.startsWith(hub) ? [{label, href, target: '_self'}] : [])),
           {label: 'Acknowledgements', to: '/#acknowledgements'},
           {label: 'GitHub', href: repo, target: '_self'},
           {label: 'License', href: `${repo}/blob/main/LICENSE`, target: '_self'},
