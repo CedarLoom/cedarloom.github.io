@@ -89,16 +89,17 @@ export function withNote(readme: string, note: string): string {
   return `${title}\n${note}\n\n${readme.slice(title.length)}`;
 }
 
-// Whether a repository serves its own Pages site: Pages is on and one of its five newest github-pages deployments is
-// live. A deployment keeps the state success until a newer one succeeds, so a redeploy in flight or a failed one does
-// not count as a site gone. Until the first success the hub keeps its README page at the same address.
+// Whether a repository serves its own Pages site: Pages is on and one of its five newest github-pages deployments has
+// succeeded. Such a deployment reads success, or inactive once a newer one succeeded, so a redeploy in flight, a failed
+// one or one that succeeds during the scan does not count as a site gone. Until the first success the hub keeps its
+// README page at the same address.
 // shortcut: a site whose Pages went off and on again counts from its old deployment; check the newest only if that bites.
 async function servesPages(repo: string, hasPages: boolean): Promise<boolean> {
   if (!hasPages) return false;
   const deployments: {id: number}[] = await (await api(`repos/${repo}/deployments?environment=github-pages&per_page=5`)).json();
   for (const {id} of deployments) {
     const [status]: {state: string}[] = await (await api(`repos/${repo}/deployments/${id}/statuses?per_page=1`)).json();
-    if (status?.state === 'success') return true;
+    if (status?.state === 'success' || status?.state === 'inactive') return true;
   }
   return false;
 }

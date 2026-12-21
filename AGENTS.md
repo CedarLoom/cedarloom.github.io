@@ -12,7 +12,7 @@
 ## Repo rules
 
 - The brand tokens, fonts, logos and `products.json` come from `@cedarloom/brand`, pinned to an exact version in `package.json`. `src/css/custom.css` imports its `tokens.css`, which loads the fonts.
-- The build gathers what it shows (`scripts/sources.mts`): it copies the logos from the package, fetches the README of each product whose repository serves no Pages site (Pages off, or none of its five newest `github-pages` deployments live) at its newest release and writes `releases.json`, the tag of each. Nothing gathered is committed; it lands in `generated/`.
+- The build gathers what it shows (`scripts/sources.mts`): it copies the logos from the package, fetches the README of each product whose repository serves no Pages site (Pages off, or none of its five newest `github-pages` deployments succeeded) at its newest release and writes `releases.json`, the tag of each. Nothing gathered is committed; it lands in `generated/`.
 - A brand change reaches this site when `package.json` moves to the tarball of a release that has it.
 - The Pages workflow deploys from `main` on each push, daily and on `workflow_dispatch`. `released.yml` starts it within the hour when a fetched README's repository has a newest release other than the one the live `releases.json` names.
 - Lychee checks the links: CI those within the built site, offline; `links.yml` daily every link of every page of every live docs site (`scripts/live-pages.mts`).
