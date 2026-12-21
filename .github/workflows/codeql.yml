@@ -16,6 +16,6 @@ concurrency:
 jobs:
   codeql:
     permissions: { security-events: write, contents: read, actions: read }
-    uses: LandinHaus/workflows/.github/workflows/codeql.yml@26a015fdbdebcbe478a0db3e9e61f849138b4617 # v0.14.0
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
     with:
       languages: '["actions", "javascript-typescript"]'
