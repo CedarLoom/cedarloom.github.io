@@ -6,7 +6,7 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import acknowledgementsData from '../data/acknowledgements.json';
-import type {Card} from '../../scripts/sources.mts';
+import type {Card, Products} from '../../scripts/sources.mts';
 import styles from './index.module.css';
 
 type Acknowledgement = {
@@ -95,7 +95,7 @@ const products: readonly {
 ];
 
 export default function Home(): ReactNode {
-  const {products: cards} = useDocusaurusContext().siteConfig.customFields as {products: Card[]};
+  const {products: cards, programs} = useDocusaurusContext().siteConfig.customFields as {products: Card[]; programs: Products['programs']};
   return (
     <Layout description="CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. Free and open source.">
       <header className={styles.hero} data-pagefind-body data-pagefind-meta="title:CedarLoom">
@@ -209,7 +209,14 @@ export default function Home(): ReactNode {
                     <Link href={`https://github.com/${repo}`} target="_self">
                       {repo}
                     </Link>
-                    {program && ` · For ${program}`}
+                    {program && (
+                      <>
+                        {' · For '}
+                        <Link href={programs[program]} target="_self">
+                          {program}
+                        </Link>
+                      </>
+                    )}
                   </span>
                   <span className={styles.cardText}>{description}</span>
                   {status === 'experimental' && (
