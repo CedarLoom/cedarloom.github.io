@@ -1,8 +1,8 @@
 name: Links
 
 # Daily: checks every link on every page of every live CedarLoom docs site, the hub's included (scripts/live-pages.mts
-# reads each site's sitemap.xml). Pull requests check the links within the built hub, offline, in ci.yml. 403 and 429 count as reachable: sites that
-# refuse robots or limit the rate answer with them.
+# reads each site's sitemap.xml). Pull requests check the links within the built hub, offline, in ci.yml. 403 and 429
+# count as reachable: sites that refuse robots or limit the rate answer with them.
 on:
   schedule:
     - cron: '41 5 * * *'
