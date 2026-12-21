@@ -50,7 +50,7 @@ export default async (): Promise<Config> => {
         'classic',
         {
           // The READMEs the hub publishes, one page each at /<repository name>/, with the sidebar of sidebars.ts.
-          // shortcut: the folder exists only while some product has no Pages site; drop this plugin if none is left.
+          // shortcut: the folder exists only while some product serves no Pages site; drop this plugin if none is left.
           docs: {
             path: `${generated}/readmes`,
             routeBasePath: '/',
