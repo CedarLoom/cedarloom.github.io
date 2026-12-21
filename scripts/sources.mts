@@ -89,14 +89,18 @@ export function withNote(readme: string, note: string): string {
   return `${title}\n${note}\n\n${readme.slice(title.length)}`;
 }
 
-// Whether a repository serves its own Pages site: Pages is on and its newest github-pages deployment succeeded. Until
-// then the hub keeps its README page, so the docs address stays served while a product moves to its own site.
+// Whether a repository serves its own Pages site: Pages is on and one of its five newest github-pages deployments is
+// live. A deployment keeps the state success until a newer one succeeds, so a redeploy in flight or a failed one does
+// not count as a site gone. Until the first success the hub keeps its README page at the same address.
+// shortcut: a site whose Pages went off and on again counts from its old deployment; check the newest only if that bites.
 async function servesPages(repo: string, hasPages: boolean): Promise<boolean> {
   if (!hasPages) return false;
-  const [deployment]: {id: number}[] = await (await api(`repos/${repo}/deployments?environment=github-pages&per_page=1`)).json();
-  if (!deployment) return false;
-  const [status]: {state: string}[] = await (await api(`repos/${repo}/deployments/${deployment.id}/statuses?per_page=1`)).json();
-  return status?.state === 'success';
+  const deployments: {id: number}[] = await (await api(`repos/${repo}/deployments?environment=github-pages&per_page=5`)).json();
+  for (const {id} of deployments) {
+    const [status]: {state: string}[] = await (await api(`repos/${repo}/deployments/${id}/statuses?per_page=1`)).json();
+    if (status?.state === 'success') return true;
+  }
+  return false;
 }
 
 // The repository's description, and for a repository that serves no Pages site its README at its newest release, saved
