@@ -43,6 +43,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
+      # The links within the built site: a root-relative link resolves in build/. Offline, so an outage elsewhere never
+      # fails a pull request; the daily live check (links.yml) covers every other link.
+      - name: Links
+        uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
+        with:
+          args: --no-progress --offline --root-dir ${{ github.workspace }}/build build/**/*.html
   check:
     if: always()
     needs: [gates, site]

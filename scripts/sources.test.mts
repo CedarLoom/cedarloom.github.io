@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readmeLinks, withNote} from './sources.mts';
+import {newReleases, readmeLinks, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -50,4 +50,15 @@ test('withNote puts the note under a leading ATX or Setext title, or first witho
       '\nNote.\n\nText.\n\n# Later\n',
     ],
   );
+});
+
+test('newReleases lists each repository whose newest release is not the one shown', () => {
+  assert.deepEqual(
+    newReleases(
+      {'CedarLoom/orca-cswap': 'v0.7.0', 'CedarLoom/orca-ponytail': 'v0.3.5'},
+      {'CedarLoom/orca-cswap': 'v0.7.0', 'CedarLoom/orca-ponytail': 'v0.4.0'},
+    ),
+    ['CedarLoom/orca-ponytail v0.3.5 -> v0.4.0'],
+  );
+  assert.deepEqual(newReleases({'CedarLoom/orca-cswap': 'v0.7.0'}, {'CedarLoom/orca-cswap': 'v0.7.0'}), []);
 });
