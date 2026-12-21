@@ -5,8 +5,9 @@ description: Runs the pinned lychee release image with the given arguments.
 inputs:
   args:
     description: >-
-      lychee's arguments, split at spaces, with no quotes and no glob expansion. The container sees the workspace at
-      /github/workspace, its working directory: give paths relative to it.
+      lychee's arguments, split at spaces, with no quotes and no glob expansion: with no runs.args, the runner passes
+      this input to the container as is. The container sees the workspace at /github/workspace, its working directory:
+      give paths relative to it.
     required: true
   token:
     description: Lifts GitHub's rate limit on the links to github.com.
@@ -16,5 +17,3 @@ runs:
   image: Dockerfile
   env:
     GITHUB_TOKEN: ${{ inputs.token }}
-  args:
-    - ${{ inputs.args }}
