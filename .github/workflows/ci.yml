@@ -3,11 +3,14 @@ name: CI
 # One required check: `check`. The shared gates (workflow lint, zizmor, dependency review, title) come from
 # LandinHaus/workflows; `site` runs the type check, tests and the production build.
 on:
+  # CodeQL only: the merge queue has tested the merged tree.
+  push:
+    branches: [main]
   pull_request:
     types: [opened, reopened, synchronize]
   merge_group:
   schedule:
-    - cron: '7 3 * * 1' # Monday 03:07, zizmor on unchanged code
+    - cron: '7 3 * * 1' # Monday 03:07, CodeQL and zizmor on unchanged code
       timezone: Europe/Berlin
 
 permissions: {}
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   gates:
+    if: ${{ github.event_name != 'push' }}
     permissions: { contents: read, pull-requests: read }
     uses: LandinHaus/workflows/.github/workflows/gates.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
     with:
@@ -25,6 +29,7 @@ jobs:
       # SPDX allow-list names. Its owner is this organization.
       license-allow-packages: pkg:npm/%40cedarloom/brand
   site:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -52,8 +57,15 @@ jobs:
         uses: ./.github/actions/lychee # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ form
         with:
           args: --no-progress --offline --root-dir /github/workspace/build build/**/*.html
+  codeql:
+    # The ruleset's code scanning rule does not gate a merge group, and the push to main scans the merged tree.
+    if: ${{ github.event_name != 'merge_group' }}
+    permissions: { security-events: write, contents: read, actions: read }
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
+    with:
+      languages: '["actions", "javascript-typescript"]'
   check:
-    if: always()
+    if: ${{ always() && github.event_name != 'push' }}
     needs: [gates, site]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -62,7 +74,7 @@ jobs:
         with:
           jobs: ${{ toJSON(needs) }}
   failure-issue:
-    needs: [check]
+    needs: [check, codeql]
     if: ${{ !cancelled() && github.event_name == 'schedule' }}
     permissions: { issues: write }
     uses: LandinHaus/workflows/.github/workflows/failure-issue.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
