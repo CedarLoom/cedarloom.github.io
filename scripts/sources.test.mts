@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {hasSearchIndex, readmeLinks, searchSites, stale, withNote} from './sources.mts';
+import {hasSearchIndex, linksSite, readmeLinks, searchSites, stale, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -78,6 +78,14 @@ test('stale names a README repository that now serves its own Pages site or has 
   assert.deepEqual(
     await Promise.all([stale('CedarLoom/site', 'v0.4.0'), stale('CedarLoom/undeployed', 'v0.4.0'), stale('CedarLoom/released', 'v0.3.5')]),
     ['CedarLoom/site now serves its own Pages site', undefined, 'CedarLoom/released v0.3.5 -> v0.4.0'],
+  );
+});
+
+test('linksSite accepts a result under its site and rejects a doubled base path or another site', () => {
+  const site = 'https://cedarloom.github.io/cedarloom/';
+  assert.deepEqual(
+    [`${site}reference/watcher`, `${site}cedarloom/reference/watcher`, 'https://cedarloom.github.io/reference/watcher'].map((url) => linksSite(site, url)),
+    [true, false, false],
   );
 });
 

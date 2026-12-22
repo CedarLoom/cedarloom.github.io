@@ -119,6 +119,11 @@ export async function hasSearchIndex(docs: string): Promise<boolean> {
   return true;
 }
 
+// Whether a search result of the site at `docs` links it: under the site's address, with its path there once.
+export function linksSite(docs: string, url: string): boolean {
+  return url.startsWith(docs) && !url.slice(docs.length).startsWith(new URL(docs).pathname.slice(1));
+}
+
 export function searchSites(cards: Card[]): SearchSites {
   return {
     indexes: cards.filter(({indexed}) => indexed === true).map(({docs}) => `${docs}pagefind/`),
@@ -132,7 +137,8 @@ async function fetchCard(product: Product, programs: Products['programs']): Prom
   const {name, repo, program} = product;
   const meta: {description: string | null; has_pages: boolean} = await (await api(`repos/${repo}`)).json();
   const card: Card = {...product, description: meta.description ?? ''};
-  if (await servesPages(repo, meta.has_pages)) return {...card, indexed: await hasSearchIndex(product.docs)};
+  // Only an index on the hub's own origin is merged: its excerpts render as HTML here.
+  if (await servesPages(repo, meta.has_pages)) return {...card, indexed: product.docs.startsWith(hub) && (await hasSearchIndex(product.docs))};
   const page = basename(repo);
   if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} serves no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
   const tag = await newestTag(repo);

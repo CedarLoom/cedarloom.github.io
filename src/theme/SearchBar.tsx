@@ -1,4 +1,4 @@
-import {type HTMLAttributes, type ReactNode, useEffect} from 'react';
+import {type DetailedHTMLProps, type HTMLAttributes, type ReactNode, useEffect, useRef} from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type {SearchSites} from '../../scripts/sources.mts';
@@ -7,7 +7,7 @@ declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
       'pagefind-modal-trigger': HTMLAttributes<HTMLElement>;
-      'pagefind-modal': HTMLAttributes<HTMLElement>;
+      'pagefind-modal': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>;
     }
   }
 }
@@ -22,6 +22,7 @@ declare global {
 // window.PagefindComponents.
 function Search(): ReactNode {
   const {indexes, uncovered} = useDocusaurusContext().siteConfig.customFields!.search as SearchSites;
+  const modal = useRef<HTMLElement>(null);
   useEffect(() => {
     void customElements.whenDefined('pagefind-modal').then(() => {
       // Before the first search, which loads the index. Each result links under its index's site.
@@ -32,13 +33,14 @@ function Search(): ReactNode {
       const note = Object.assign(document.createElement('p'), {className: 'search-uncovered'});
       const links = uncovered.flatMap(({name, docs}, i) => [i ? ', ' : '', Object.assign(document.createElement('a'), {href: docs, textContent: name})]);
       note.append('Not searched: ', ...links);
-      document.querySelector('pagefind-modal pagefind-modal-footer')?.prepend(note);
+      // Nothing when the bar has left the page meanwhile.
+      modal.current?.querySelector('pagefind-modal-footer')?.prepend(note);
     });
   }, [indexes, uncovered]);
   return (
     <>
       <pagefind-modal-trigger />
-      <pagefind-modal />
+      <pagefind-modal ref={modal} />
     </>
   );
 }
