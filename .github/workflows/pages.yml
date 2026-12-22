@@ -1,8 +1,8 @@
 name: Pages
 
 # Builds the site from main and deploys it to GitHub Pages as a Pages artifact, which serves only with the Pages source
-# set to GitHub Actions. The daily run takes a new repository description without a commit here; released.yml starts a
-# run within the hour of a new release of a fetched README.
+# set to GitHub Actions. The daily run takes a new repository description or search index without a commit here;
+# released.yml starts a run, within six hours, after a new release of a fetched README or a repository's first Pages site.
 on:
   push:
     branches: [main]

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {newReleases, readmeLinks, withNote} from './sources.mts';
+import {hasSearchIndex, readmeLinks, searchSites, stale, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -52,13 +52,41 @@ test('withNote puts the note under a leading ATX or Setext title, or first witho
   );
 });
 
-test('newReleases lists each repository whose newest release is not the one shown', () => {
-  assert.deepEqual(
-    newReleases(
-      {'CedarLoom/orca-cswap': 'v0.7.0', 'CedarLoom/orca-ponytail': 'v0.3.5'},
-      {'CedarLoom/orca-cswap': 'v0.7.0', 'CedarLoom/orca-ponytail': 'v0.4.0'},
-    ),
-    ['CedarLoom/orca-ponytail v0.3.5 -> v0.4.0'],
+// Answers each URL with its body, and any other with 404.
+const serve = (bodies: Record<string, unknown>) => async (input: string | URL | Request) =>
+  String(input) in bodies ? Response.json(bodies[String(input)]) : new Response('', {status: 404});
+
+test('stale names a README repository that now serves its own Pages site or has a newer release', async (t) => {
+  const api = 'https://api.github.com/repos/CedarLoom';
+  const release = {tag_name: 'v0.4.0'};
+  t.mock.method(
+    globalThis,
+    'fetch',
+    serve({
+      [`${api}/site`]: {has_pages: true},
+      [`${api}/site/deployments?environment=github-pages&per_page=5`]: [{id: 2}, {id: 1}],
+      [`${api}/site/deployments/2/statuses?per_page=1`]: [{state: 'in_progress'}],
+      [`${api}/site/deployments/1/statuses?per_page=1`]: [{state: 'success'}],
+      [`${api}/undeployed`]: {has_pages: true},
+      [`${api}/undeployed/deployments?environment=github-pages&per_page=5`]: [{id: 3}],
+      [`${api}/undeployed/deployments/3/statuses?per_page=1`]: [{state: 'failure'}],
+      [`${api}/undeployed/releases/latest`]: release,
+      [`${api}/released`]: {has_pages: false},
+      [`${api}/released/releases/latest`]: release,
+    }),
   );
-  assert.deepEqual(newReleases({'CedarLoom/orca-cswap': 'v0.7.0'}, {'CedarLoom/orca-cswap': 'v0.7.0'}), []);
+  assert.deepEqual(
+    await Promise.all([stale('CedarLoom/site', 'v0.4.0'), stale('CedarLoom/undeployed', 'v0.4.0'), stale('CedarLoom/released', 'v0.3.5')]),
+    ['CedarLoom/site now serves its own Pages site', undefined, 'CedarLoom/released v0.3.5 -> v0.4.0'],
+  );
+});
+
+test('the search merges each docs site with a Pagefind index and names each without one', async (t) => {
+  t.mock.method(globalThis, 'fetch', serve({'https://cedarloom.github.io/cedarloom/pagefind/pagefind-entry.json': {}}));
+  const sites = ['cedarloom', 'vault'].map((name) => ({name, repo: `CedarLoom/${name}`, description: '', docs: `https://cedarloom.github.io/${name}/`}));
+  const cards = await Promise.all(sites.map(async (site) => ({...site, indexed: await hasSearchIndex(site.docs)})));
+  assert.deepEqual(searchSites([...cards, {...sites[0]!, name: 'brand', page: 'brand'}]), {
+    indexes: ['https://cedarloom.github.io/cedarloom/pagefind/'],
+    uncovered: [{name: 'vault', docs: 'https://cedarloom.github.io/vault/'}],
+  });
 });
