@@ -1,6 +1,6 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {fetchSources, generated, hub, readmeLinks} from './scripts/sources.mts';
+import {fetchSources, generated, hub, readmeLinks, searchSites} from './scripts/sources.mts';
 
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 
@@ -42,8 +42,8 @@ export default async (): Promise<Config> => {
     // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
     stylesheets: ['/pagefind/pagefind-component-ui.css'],
     scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],
-    // The home page shows a card for each product; /integrations/ those with a program.
-    customFields: {products, programs},
+    // The home page shows a card for each product; /integrations/ those with a program. The search takes its sites.
+    customFields: {products, programs, search: searchSites(products)},
     i18n: {defaultLocale: 'en', locales: ['en']},
     presets: [
       [

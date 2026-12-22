@@ -96,6 +96,26 @@ html[data-theme] {
   --pf-error-text-secondary: var(--cl-danger-text);
 }
 
+/* The dialog's footer names the docs sites the search does not cover, on a line of its own where it does not fit. */
+pagefind-modal-footer.pf-modal-footer {
+  flex-wrap: wrap;
+}
+
+.search-uncovered {
+  margin: 0 auto 0 0;
+}
+
+.search-uncovered a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The search button's room, held before its script fills it, so nothing in the top bar moves. */
+.search-slot,
+.search-slot pagefind-modal-trigger {
+  width: 9.5rem;
+}
+
 /* The focus ring: the ink in the light theme, the accent in the dark one. */
 :focus-visible {
   outline: 2px solid var(--cl-focus);

@@ -4,7 +4,7 @@
   "description": "The CedarLoom organization site, built with Docusaurus.",
   "scripts": {
     "start": "docusaurus start",
-    "build": "docusaurus build && pagefind --site build",
+    "build": "docusaurus build && pagefind --site build && node scripts/search-check.mts",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
     "typecheck": "tsconfig-standard && tsc",

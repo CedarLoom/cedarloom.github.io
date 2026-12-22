@@ -1,7 +1,8 @@
 // Gathers what the site is built from into generated/: the files the site serves at its root (the logos, copied from the
 // @cedarloom/brand package, and releases.json, the release tag of each README it shows) and, for each product of the
-// package's products.json without a docs site of its own, its README, fetched at its newest release. The build reads
-// only generated/, so a build is as fresh as its fetch.
+// package's products.json without a docs site of its own, its README, fetched at its newest release. It also asks each
+// docs site of its own for a Pagefind index, which the hub's search merges. The build reads only generated/ and what
+// fetchSources returns, so a build is as fresh as its fetch.
 import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
@@ -18,8 +19,11 @@ export const hub = 'https://cedarloom.github.io/';
 export type Product = {name: string; repo: string; docs: string; status?: 'experimental'; program?: string};
 export type Products = {programs: Record<string, string>; products: Product[]};
 // A product as the site shows it: with its repository's description and, when it has no docs site of its own, the page
-// the hub publishes for it, at /<page>/, from its README at the release tag.
-export type Card = Product & {description: string; page?: string; tag?: string};
+// the hub publishes for it, at /<page>/, from its README at the release tag. `indexed` says whether a docs site of its
+// own publishes a Pagefind index.
+export type Card = Product & {description: string; page?: string; tag?: string; indexed?: boolean};
+// The docs sites the hub's search adds to its own index, and those it cannot because they publish none.
+export type SearchSites = {indexes: string[]; uncovered: {name: string; docs: string}[]};
 
 export async function readProducts(): Promise<Products> {
   const list: Products = JSON.parse(await readFile(brand('products.json'), 'utf8'));
@@ -52,13 +56,6 @@ export async function newestTag(repo: string): Promise<string> {
   const {tag_name}: {tag_name?: unknown} = await (await api(`repos/${repo}/releases/latest`)).json();
   if (typeof tag_name !== 'string') throw new Error(`${repo}: the newest release has no tag`);
   return tag_name;
-}
-
-// The repositories whose newest release is not the one the site shows, each as `<repo> <shown> -> <newest>`.
-export function newReleases(shown: Record<string, string>, newest: Record<string, string>): string[] {
-  return Object.entries(shown)
-    .filter(([repo, tag]) => newest[repo] !== tag)
-    .map(([repo, tag]) => `${repo} ${tag} -> ${newest[repo]}`);
 }
 
 // The address of each CedarLoom docs site, the hub's first. links.yml checks their pages daily.
@@ -104,13 +101,44 @@ async function servesPages(repo: string, hasPages: boolean): Promise<boolean> {
   return false;
 }
 
+// Why the site is out of date for a repository whose README page it shows at `tag`, or nothing when it is current: the
+// repository now serves its own Pages site, or has a newer release.
+export async function stale(repo: string, tag: string): Promise<string | undefined> {
+  const {has_pages}: {has_pages: boolean} = await (await api(`repos/${repo}`)).json();
+  if (await servesPages(repo, has_pages)) return `${repo} now serves its own Pages site`;
+  const newest = await newestTag(repo);
+  return newest === tag ? undefined : `${repo} ${tag} -> ${newest}`;
+}
+
+// Whether a docs site publishes a Pagefind index. Only a 404 says it has none; any other failure stops the build.
+export async function hasSearchIndex(docs: string): Promise<boolean> {
+  const url = `${docs}pagefind/pagefind-entry.json`;
+  const response = await fetch(url, {signal: AbortSignal.timeout(30_000)});
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return true;
+}
+
+// Whether a search result of the site at `docs` links it: under the site's address, with its path there once.
+export function linksSite(docs: string, url: string): boolean {
+  return url.startsWith(docs) && !url.slice(docs.length).startsWith(new URL(docs).pathname.slice(1));
+}
+
+export function searchSites(cards: Card[]): SearchSites {
+  return {
+    indexes: cards.filter(({indexed}) => indexed === true).map(({docs}) => `${docs}pagefind/`),
+    uncovered: cards.filter(({indexed}) => indexed === false).map(({name, docs}) => ({name, docs})),
+  };
+}
+
 // The repository's description, and for a repository that serves no Pages site its README at its newest release, saved
 // as the page /<repository name>/.
 async function fetchCard(product: Product, programs: Products['programs']): Promise<Card> {
   const {name, repo, program} = product;
   const meta: {description: string | null; has_pages: boolean} = await (await api(`repos/${repo}`)).json();
   const card: Card = {...product, description: meta.description ?? ''};
-  if (await servesPages(repo, meta.has_pages)) return card;
+  // Only an index on the hub's own origin is merged: its excerpts render as HTML here.
+  if (await servesPages(repo, meta.has_pages)) return {...card, indexed: product.docs.startsWith(hub) && (await hasSearchIndex(product.docs))};
   const page = basename(repo);
   if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} serves no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
   const tag = await newestTag(repo);

@@ -1,9 +1,10 @@
 name: Released
 
-# Every six hours: starts the Pages workflow when a repository whose README the site shows has a newest release other than the
-# one the live site's releases.json names (scripts/released.mts). Polling needs no token of another repository; a run
-# started with GITHUB_TOKEN by workflow_dispatch does start, unlike most events it raises. While the Pages build fails,
-# the live releases.json stays old and each run starts it again, failing again until its cause is fixed.
+# Every six hours: starts the Pages workflow when a repository whose README the site shows now serves its own Pages site,
+# or has a newest release other than the one the live site's releases.json names (scripts/released.mts). Polling needs no
+# token of another repository; a run started with GITHUB_TOKEN by workflow_dispatch does start, unlike most events it
+# raises. While the Pages build fails, the live releases.json stays old and each run starts it again, failing again until
+# its cause is fixed.
 on:
   schedule:
     - cron: '7 */6 * * *'
