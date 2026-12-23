@@ -82,6 +82,7 @@ export default async (): Promise<Config> => {
         items: [
           {type: 'dropdown', label: 'Products', position: 'left', items: switcher},
           {label: 'Integrations', to: '/integrations/', position: 'left', activeBaseRegex: integrationPages},
+          {label: 'Sponsor', to: '/sponsor/', position: 'right', className: 'sponsor-link'},
         ],
       },
       footer: {
@@ -91,6 +92,7 @@ export default async (): Promise<Config> => {
           // The programs on a CedarLoom site, such as the CedarLoom app.
           ...Object.entries(programs).flatMap(([label, href]) => (href.startsWith(hub) ? [{label, href, target: '_self'}] : [])),
           {label: 'Acknowledgements', to: '/#acknowledgements'},
+          {label: 'Sponsor', to: '/sponsor/', className: 'sponsor-link'},
           {label: 'GitHub', href: repo, target: '_self'},
           {label: 'License', href: `${repo}/blob/main/LICENSE`, target: '_self'},
         ],
