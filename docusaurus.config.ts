@@ -1,17 +1,19 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import {fetchSources, generated, hub, readmeLinks, searchSites} from './scripts/sources.mts';
+import {type Card, fetchSources, generated, hub, readmeLinks, searchSites} from './scripts/sources.mts';
 
 const repo = 'https://github.com/CedarLoom/cedarloom.github.io';
 
 // An async config creator, so the build gathers the brand files and the READMEs first.
 export default async (): Promise<Config> => {
   const {programs, products} = await fetchSources();
-  // The product switcher every CedarLoom site shares: each product of products.json in its order, in the same tab. A
-  // page the hub publishes is a route of this site.
-  const switcher = products.map(({name, docs, status, page}) => {
-    const label = status === 'experimental' ? `${name} (Experimental)` : name;
-    return page ? {label, to: `/${page}/`} : {label, href: docs, target: '_self'};
+  // In the same tab; a page the hub publishes is a route of this site.
+  const link = ({docs, page}: Card) => (page ? {to: `/${page}/`} : {href: docs, target: '_self'});
+  // The product switcher every CedarLoom site shares: each main product of products.json with its line, in its order.
+  const switcher = products.flatMap((product) => {
+    if (!product.main) return [];
+    const {name, menu = name, line, status} = product;
+    return [{html: `<span>${menu}${status === 'experimental' ? ' (Experimental)' : ''} <span class="product-line">${line}</span></span>`, ...link(product)}];
   });
   // Integrations is active on its hub page and on the page of each product with a program.
   const integrationPages = `^/(${['integrations', ...products.flatMap(({page, program}) => (page && program ? [page] : []))].join('|')})/`;
@@ -42,7 +44,7 @@ export default async (): Promise<Config> => {
     // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
     stylesheets: ['/pagefind/pagefind-component-ui.css'],
     scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],
-    // The home page shows a card for each product; /integrations/ those with a program. The search takes its sites.
+    // The home page shows a card for each main product; /integrations/ those with a program. The search takes its sites.
     customFields: {products, programs, search: searchSites(products)},
     i18n: {defaultLocale: 'en', locales: ['en']},
     presets: [
@@ -91,6 +93,8 @@ export default async (): Promise<Config> => {
           {label: 'Integrations', to: '/integrations/'},
           // The programs on a CedarLoom site, such as the CedarLoom app.
           ...Object.entries(programs).flatMap(([label, href]) => (href.startsWith(hub) ? [{label, href, target: '_self'}] : [])),
+          // A product that is neither a main one nor an integration, such as brand.
+          ...products.flatMap((product) => (product.main || product.program ? [] : [{label: product.label, ...link(product)}])),
           {label: 'Acknowledgements', to: '/#acknowledgements'},
           {label: 'Sponsor', to: '/sponsor/', className: 'sponsor-link'},
           {label: 'GitHub', href: repo, target: '_self'},
