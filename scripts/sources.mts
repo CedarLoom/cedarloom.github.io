@@ -15,8 +15,13 @@ const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark
 // The hub's address. A product whose repository serves no GitHub Pages site has its docs here, at /<repository name>/.
 export const hub = 'https://cedarloom.github.io/';
 
-// products.json of @cedarloom/brand: every CedarLoom product and the programs some plug into, each program's URL.
-export type Product = {name: string; repo: string; docs: string; status?: 'experimental'; program?: string};
+// products.json of @cedarloom/brand: every CedarLoom product and the programs some plug into, each program's URL. A main
+// product has a line that says what it is and maybe a name for the menu alone; any other has a label, its name in its
+// group. `moved` is where the docs are of a product that now ships inside another repository.
+type Entry = {name: string; repo: string; docs: string; status?: 'experimental'};
+type MainProduct = Entry & {main: true; line: string; menu?: string; program?: undefined};
+type OtherProduct = Entry & {main?: undefined; label: string; program?: string; moved?: string};
+export type Product = MainProduct | OtherProduct;
 export type Products = {programs: Record<string, string>; products: Product[]};
 // A product as the site shows it: with its repository's description and, when it has no docs site of its own, the page
 // the hub publishes for it, at /<page>/, from its README at the release tag. `indexed` says whether a docs site of its

@@ -6,7 +6,7 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import acknowledgementsData from '../data/acknowledgements.json';
-import type {Card, Products} from '../../scripts/sources.mts';
+import type {Card} from '../../scripts/sources.mts';
 import styles from './index.module.css';
 
 type Acknowledgement = {
@@ -95,7 +95,7 @@ const products: readonly {
 ];
 
 export default function Home(): ReactNode {
-  const {products: cards, programs} = useDocusaurusContext().siteConfig.customFields as {products: Card[]; programs: Products['programs']};
+  const {products: cards} = useDocusaurusContext().siteConfig.customFields as {products: Card[]};
   return (
     <Layout description="CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. Free and open source.">
       <header className={styles.hero} data-pagefind-body data-pagefind-meta="title:CedarLoom">
@@ -196,10 +196,10 @@ export default function Home(): ReactNode {
           </Heading>
           <p className={styles.sectionLead}>
             Every CedarLoom product keeps its docs with its code, versioned with its releases. Each card links its docs and
-            its repository.
+            its repository. The plugins for other programs are on <Link to="/integrations/">Integrations</Link>.
           </p>
           <ul className={styles.cards}>
-            {cards.map(({name, repo, docs, page, description, status, program}) => (
+            {cards.filter(({main}) => main).map(({name, repo, docs, page, description, status}) => (
               <li key={repo} className={styles.card}>
                 <div className={styles.cardBody}>
                   <Heading as="h3" className={styles.cardTitle}>
@@ -209,14 +209,6 @@ export default function Home(): ReactNode {
                     <Link href={`https://github.com/${repo}`} target="_self">
                       {repo}
                     </Link>
-                    {program && (
-                      <>
-                        {' · For '}
-                        <Link href={programs[program]} target="_self">
-                          {program}
-                        </Link>
-                      </>
-                    )}
                   </span>
                   <span className={styles.cardText}>{description}</span>
                   {status === 'experimental' && (

@@ -91,7 +91,7 @@ test('linksSite accepts a result under its site and rejects a doubled base path 
 
 test('the search merges each docs site with a Pagefind index and names each without one', async (t) => {
   t.mock.method(globalThis, 'fetch', serve({'https://cedarloom.github.io/cedarloom/pagefind/pagefind-entry.json': {}}));
-  const sites = ['cedarloom', 'vault'].map((name) => ({name, repo: `CedarLoom/${name}`, description: '', docs: `https://cedarloom.github.io/${name}/`}));
+  const sites = ['cedarloom', 'vault'].map((name) => ({name, label: name, repo: `CedarLoom/${name}`, description: '', docs: `https://cedarloom.github.io/${name}/`}));
   const cards = await Promise.all(sites.map(async (site) => ({...site, indexed: await hasSearchIndex(site.docs)})));
   assert.deepEqual(searchSites([...cards, {...sites[0]!, name: 'brand', page: 'brand'}]), {
     indexes: ['https://cedarloom.github.io/cedarloom/pagefind/'],

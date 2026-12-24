@@ -6,10 +6,11 @@ import Layout from '@theme/Layout';
 import type {Card, Products} from '../../scripts/sources.mts';
 import styles from './index.module.css';
 
-// The hub of the integrations: every product of products.json with a program.
+// The hub of the integrations: every product of products.json with a program, by program and name.
 export default function Integrations(): ReactNode {
   const fields = useDocusaurusContext().siteConfig.customFields as {products: Card[]; programs: Products['programs']};
-  const plugins = fields.products.filter(({program}) => program);
+  const programs = Object.entries(fields.programs).sort(([a], [b]) => a.localeCompare(b));
+  const plugins = fields.products.flatMap((product) => (product.main ? [] : [product])).sort((a, b) => a.label.localeCompare(b.label));
   return (
     <Layout title="Integrations" description="Plugins that bring CedarLoom and its tools into other programs.">
       <main className={`container ${styles.main}`} data-pagefind-body>
@@ -17,7 +18,7 @@ export default function Integrations(): ReactNode {
           <Heading as="h1">Integrations</Heading>
           <p>
             Integrations are plugins that bring CedarLoom and its tools into other programs. They are for{' '}
-            {Object.entries(fields.programs).map(([name, url], i) => (
+            {programs.map(([name, url], i) => (
               <span key={name}>
                 {i > 0 && ', '}
                 <Link href={url} target="_self">
@@ -27,21 +28,32 @@ export default function Integrations(): ReactNode {
             ))}
             .
           </p>
-          <ul className={`${styles.cards} ${styles.pairs}`}>
-            {plugins.map(({name, docs, page, description, program, status}) => (
-              <li key={name} className={`${styles.card} ${styles.linked}`}>
-                <Link {...(page ? {to: `/${page}/`} : {href: docs, target: '_self'})} className={styles.cardBody}>
-                  <span className={styles.cardTitle}>{name}</span>
-                  <span className={styles.cardMeta}>
-                    For {program}
-                    {status === 'experimental' && ' · Experimental'}
-                  </span>
-                  <span className={styles.cardText}>{description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
+        {programs.map(([program]) => (
+          <section key={program} className={styles.section}>
+            <Heading as="h2" id={program.toLowerCase().replaceAll(' ', '-')}>
+              {program}
+            </Heading>
+            <ul className={`${styles.cards} ${styles.pairs}`}>
+              {plugins
+                .filter((plugin) => plugin.program === program)
+                .map(({name, label, docs, moved, page, description, status}) => (
+                  <li key={name} className={`${styles.card} ${styles.linked}`}>
+                    <Link {...(page && !moved ? {to: `/${page}/`} : {href: moved ?? docs, target: '_self'})} className={styles.cardBody}>
+                      <Heading as="h3" className={styles.cardTitle}>
+                        {label}
+                      </Heading>
+                      <span className={styles.cardMeta}>
+                        {name}
+                        {status === 'experimental' && ' · Experimental'}
+                      </span>
+                      <span className={styles.cardText}>{description}</span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
       </main>
     </Layout>
   );
