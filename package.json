@@ -31,7 +31,7 @@
   "//": "The domutils override: below 4.1.0 it has security advisories, and 4 dropped isTag, which css-select and cheerio-select call; vendor/domutils adds it back. Goes, with vendor/domutils, the domutils dependency and scripts/domutils.test.mts, once Docusaurus needs a fixed domutils.",
   "overrides": {
     "css-what": "8.1.0",
-    "domutils": "$domutils",
+    "domutils@<4.1.0": "$domutils",
     "parse5": "8.1.1",
     "serialize-javascript": "7.1.5",
     "tinypool": "2.2.0",
