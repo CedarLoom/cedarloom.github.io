@@ -23,7 +23,7 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@landinhaus/workflows": "github:LandinHaus/workflows#v0.14.0",
+    "@landinhaus/workflows": "github:LandinHaus/workflows#v0.18.0",
     "@types/react": "19.3.4",
     "pagefind": "1.6.0",
     "typescript": "7.1.2"
