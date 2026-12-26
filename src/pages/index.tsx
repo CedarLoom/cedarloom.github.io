@@ -39,7 +39,7 @@ const benefits = [
   },
   {
     title: 'Issues become pull requests',
-    text: 'Label an issue ready and the watcher starts a worker for it. The worker builds the issue in its own worktree and opens a pull request, which the checks of your project decide on. A review per ticket is a setting.',
+    text: 'Label an issue ready and the watcher starts a worker for it. The worker builds the issue in its own worktree and opens a pull request. If you let the watcher merge, require checks on your default branch: with none required, a pull request without checks merges. A review per ticket is a setting.',
   },
   {
     title: 'A record of what went wrong',
