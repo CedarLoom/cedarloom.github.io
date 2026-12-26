@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {readFile, rm} from 'node:fs/promises';
 import {test} from 'node:test';
-import {hasSearchIndex, linksSite, readmeLinks, searchSites, stale, withNote} from './sources.mts';
+import {fetchCard, hasSearchIndex, linksSite, readmeLinks, searchSites, stale, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -97,4 +98,12 @@ test('the search merges each docs site with a Pagefind index and names each with
     indexes: ['https://cedarloom.github.io/cedarloom/pagefind/'],
     uncovered: [{name: 'vault', docs: 'https://cedarloom.github.io/vault/'}],
   });
+});
+
+test('a product inside another repository takes its own line, and its hub address redirects to its docs', async (t) => {
+  t.mock.method(globalThis, 'fetch', serve({}));
+  t.after(() => rm('generated/static/inside', {recursive: true, force: true}));
+  const product = {name: 'Inside', repo: 'CedarLoom/cedarloom', docs: 'https://cedarloom.github.io/cedarloom/reference/skills', main: true as const, line: 'A line'};
+  assert.deepEqual(await fetchCard(product, {}), {...product, description: 'A line'});
+  assert.match(await readFile('generated/static/inside/index.html', 'utf8'), /content="0; url=https:\/\/cedarloom\.github\.io\/cedarloom\/reference\/skills"/);
 });
