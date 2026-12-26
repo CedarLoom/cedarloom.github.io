@@ -36,8 +36,7 @@
     "repositories": [
       "CedarLoom/cedarloom",
       "CedarLoom/vault",
-      "CedarLoom/career",
-      "CedarLoom/skills"
+      "CedarLoom/career"
     ]
   }
 ]

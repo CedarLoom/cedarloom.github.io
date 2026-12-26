@@ -39,7 +39,7 @@ const benefits = [
   },
   {
     title: 'Issues become pull requests',
-    text: 'Label an issue ready and the watcher starts a worker for it. The worker builds the issue in its own worktree, has it reviewed and opens a pull request.',
+    text: 'Label an issue ready and the watcher starts a worker for it. The worker builds the issue in its own worktree and opens a pull request. If you let the watcher merge, require checks on your default branch: with none required, a pull request without checks merges. A review per ticket is a setting.',
   },
   {
     title: 'A record of what went wrong',
@@ -86,7 +86,7 @@ const products: readonly {
     text: 'Slim 7-command cvault CLI for Markdown vaults in git: typed personal and team presets, screening, a pre-commit hook, and CI checks.',
     more: (
       <>
-        <code>@cedarloom/vault</code> 2.0.0 requires Node.js 22 or later and depends only on <code>yaml</code>. Install
+        <code>@cedarloom/vault</code> requires Node.js 22 or later and depends only on <code>yaml</code>. Install
         with <code>npm install -g --ignore-scripts @cedarloom/vault@2</code>.
       </>
     ),
@@ -110,7 +110,7 @@ export default function Home(): ReactNode {
           </Heading>
           <p className={styles.lead}>
             CedarLoom has Claude Code plan, test and review its own work before it hands a change to you. It also runs
-            in Codex, Google Antigravity and OpenCode.
+            in Codex, Google Antigravity, OpenCode and, experimentally, GitHub Copilot CLI.
           </p>
           <p className={styles.terms}>Free and open source under the MIT license. No CedarLoom account. One plugin to install.</p>
           <div className={styles.actions}>
