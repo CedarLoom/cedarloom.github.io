@@ -4,9 +4,11 @@
 // package's products.json without a docs site of its own, its README, fetched at its newest release. It also asks each
 // docs site of its own for a Pagefind index, which the hub's search merges. The build reads only generated/ and what
 // fetchSources returns, so a build is as fresh as its fetch.
+import {execFileSync} from 'node:child_process';
 import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {basename, dirname, join} from 'node:path';
+import {setTimeout} from 'node:timers/promises';
 
 const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarloom/brand/${file}`);
 
@@ -43,15 +45,32 @@ export async function readProducts(): Promise<Products> {
 // client bundle.
 export const generated = 'generated';
 
+// A network error or a 5xx answer is tried three times in all; any other answer that is not ok fails at once.
 export async function get(url: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(url, {...init, signal: AbortSignal.timeout(30_000)});
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return response;
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, {...init, signal: AbortSignal.timeout(30_000)}).catch((error: unknown) => {
+      if (attempt === 3) throw error;
+    });
+    if (response?.ok) return response;
+    if (response && (response.status < 500 || attempt === 3)) throw new Error(`${url}: HTTP ${response.status}`);
+    await setTimeout(1000 * attempt);
+  }
 }
 
-// The API allows 60 anonymous requests an hour per address; GITHUB_TOKEN, set in CI, lifts that.
+// The token of a signed-in gh, or '' without one.
+function ghToken(): string {
+  try {
+    return execFileSync('gh', ['auth', 'token', '--hostname', 'github.com'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+  } catch {
+    return '';
+  }
+}
+
+let fromGh: string | undefined;
+
+// The API allows 60 anonymous requests an hour per address; GITHUB_TOKEN, set in CI, or else gh's token lifts that.
 function api(path: string): Promise<Response> {
-  const token = process.env.GITHUB_TOKEN;
+  const token = process.env.GITHUB_TOKEN || (fromGh ??= ghToken());
   return get(`https://api.github.com/${path}`, {
     headers: {accept: 'application/vnd.github+json', ...(token ? {authorization: `Bearer ${token}`} : {})},
   });

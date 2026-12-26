@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, rm} from 'node:fs/promises';
 import {test} from 'node:test';
-import {fetchCard, hasSearchIndex, linksSite, readmeLinks, searchSites, stale, withNote} from './sources.mts';
+import {fetchCard, get, hasSearchIndex, linksSite, readmeLinks, searchSites, stale, withNote} from './sources.mts';
 
 test('readmeLinks points relative links at the release tag and keeps the rest', () => {
   const tree = {
@@ -106,4 +106,17 @@ test('a product inside another repository takes its own line, and its hub addres
   const product = {name: 'Inside', repo: 'CedarLoom/cedarloom', docs: 'https://cedarloom.github.io/cedarloom/reference/skills', main: true as const, line: 'A line'};
   assert.deepEqual(await fetchCard(product, {}), {...product, description: 'A line'});
   assert.match(await readFile('generated/static/inside/index.html', 'utf8'), /content="0; url=https:\/\/cedarloom\.github\.io\/cedarloom\/reference\/skills"/);
+});
+
+test('get tries a network error or a 5xx answer three times and a 4xx answer once', async (t) => {
+  const answers = [new TypeError('fetch failed'), 502, 200, 503, 503, 503, 404];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    const answer = answers.shift()!;
+    if (answer instanceof Error) throw answer;
+    return new Response('', {status: answer});
+  });
+  assert.equal((await get('https://example.com/a')).status, 200);
+  await assert.rejects(get('https://example.com/b'), {message: 'https://example.com/b: HTTP 503'});
+  await assert.rejects(get('https://example.com/c'), {message: 'https://example.com/c: HTTP 404'});
+  assert.equal(fetch.mock.callCount(), 7);
 });

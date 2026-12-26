@@ -16,4 +16,4 @@ npm run build
 npm run serve
 ```
 
-Use `npm start` for live reload at `http://localhost:3000/` without Pagefind search. The build fetches the metadata of every product from the GitHub API; set `GITHUB_TOKEN` if you hit the anonymous rate limit. [AGENTS.md](https://github.com/CedarLoom/cedarloom.github.io/blob/main/AGENTS.md) lists the repository rules and checks.
+Use `npm start` for live reload at `http://localhost:3000/` without Pagefind search. The build fetches the metadata of every product from the GitHub API, with `GITHUB_TOKEN`, else the token of a signed-in `gh`, else anonymously. [AGENTS.md](https://github.com/CedarLoom/cedarloom.github.io/blob/main/AGENTS.md) lists the repository rules and checks.
