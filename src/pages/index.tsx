@@ -200,7 +200,7 @@ export default function Home(): ReactNode {
           </p>
           <ul className={styles.cards}>
             {cards.filter(({main}) => main).map(({name, repo, docs, page, description, status}) => (
-              <li key={repo} className={styles.card}>
+              <li key={name} className={styles.card}>
                 <div className={styles.cardBody}>
                   <Heading as="h3" className={styles.cardTitle}>
                     <Link {...(page ? {to: `/${page}/`} : {href: docs, target: '_self'})}>{name}</Link>
