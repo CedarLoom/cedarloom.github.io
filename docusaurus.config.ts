@@ -44,6 +44,7 @@ export default async (): Promise<Config> => {
     // The search UI of src/theme/SearchBar.tsx, from the index `npm run build` writes to build/pagefind/ after the site.
     stylesheets: ['/pagefind/pagefind-component-ui.css'],
     scripts: [{src: '/pagefind/pagefind-component-ui.js', type: 'module'}],
+    clientModules: ['./src/closeMenuOnEscape.ts'],
     // The home page shows a card for each main product; /integrations/ those with a program. The search takes its sites.
     customFields: {products, programs, search: searchSites(products)},
     i18n: {defaultLocale: 'en', locales: ['en']},
