@@ -1,6 +1,6 @@
 // Gathers what the site is built from into generated/: the files the site serves at its root (the logos, copied from the
 // @cedarloom/brand package, releases.json, the release tag of each README it shows, and a redirect from the hub's address
-// of a product that now ships inside another product's repository) and, for each product of the
+// of a product that moved into another product's repository) and, for each product of the
 // package's products.json without a docs site of its own, its README, fetched at its newest release. It also asks each
 // docs site of its own for a Pagefind index, which the hub's search merges. The build reads only generated/ and what
 // fetchSources returns, so a build is as fresh as its fetch.
@@ -162,16 +162,20 @@ export function searchSites(cards: Card[]): SearchSites {
 
 // The repository's description, and for a repository that serves no Pages site its README at its newest release, saved
 // as the page /<repository name>/. A product inside another product's repository has that one's description and docs
-// site, so its card says its own line, and /<name>/ redirects to its docs.
+// site, so its card says its own line, and /<name>/ redirects to its docs. One that moved there keeps the description of
+// its old repository, and /<name>/ redirects to where its docs are now.
 export async function fetchCard(product: Product, programs: Products['programs']): Promise<Card> {
   const {name, repo, program} = product;
-  if (!hasOwnSite(product)) {
-    const to = product.docs.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const moved = product.main ? undefined : product.moved;
+  if (moved || !hasOwnSite(product)) {
+    const to = (moved ?? product.docs).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
     await save(join(generated, 'static', name.toLowerCase(), 'index.html'), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>${name}</title>\n<link rel="canonical" href="${to}">\n<meta http-equiv="refresh" content="0; url=${to}">\n<p>The docs are at <a href="${to}">${to}</a>.</p>\n`);
-    return {...product, description: product.main ? product.line : product.label};
   }
-  const meta: {description: string | null; has_pages: boolean} = await (await api(`repos/${repo}`)).json();
+  if (!hasOwnSite(product)) return {...product, description: product.main ? product.line : product.label};
+  const meta: {description: string | null; has_pages: boolean; archived: boolean} = await (await api(`repos/${repo}`)).json();
   const card: Card = {...product, description: meta.description ?? ''};
+  if (moved) return card;
+  if (meta.archived) throw new Error(`${name}: ${repo} is archived, so products.json of @cedarloom/brand must drop it or say where it moved`);
   // Only an index on the hub's own origin is merged: its excerpts render as HTML here.
   if (await servesPages(repo, meta.has_pages)) return {...card, indexed: product.docs.startsWith(hub) && (await hasSearchIndex(product.docs))};
   const page = basename(repo);
