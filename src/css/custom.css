@@ -171,7 +171,7 @@ body {
   letter-spacing: var(--cl-type-display-h1-letter-spacing);
 }
 
-.markdown h1 + p {
+.markdown > header + p {
   color: var(--cl-ink-2);
 }
 
@@ -193,11 +193,18 @@ body {
   border-spacing: 0;
   border: 1px solid var(--cl-line);
   border-radius: var(--ifm-global-radius);
+  /* over .markdown's anywhere, which would break each command in a narrow column every few letters */
+  overflow-wrap: normal;
 }
 
 .markdown :is(th, td) {
   border: 0;
   border-bottom: 1px solid var(--cl-line);
+}
+
+/* The last column holds the longest text: in a table that scrolls it keeps room for more than a word a line. */
+.markdown td:last-child {
+  min-width: 10rem;
 }
 
 .markdown tr:last-child td {
