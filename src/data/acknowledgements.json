@@ -8,13 +8,13 @@
   {
     "name": "Andrej Karpathy's LLM Wiki",
     "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
-    "note": "Its pattern of an agent-maintained Markdown knowledge base shaped CedarLoom's second-brain and wiki packs in CedarLoom/vault.",
+    "note": "Its pattern of an agent-maintained Markdown knowledge base shaped the personal and the team pack in CedarLoom/vault.",
     "repositories": ["CedarLoom/vault"]
   },
   {
     "name": "ccusage",
     "url": "https://github.com/ccusage/ccusage",
-    "note": "CedarLoom tracks tokens without keeping a price table and points users to ccusage for session cost reporting.",
+    "note": "The commands cedarloom report and cedarloom tasks take the cost of sessions from it, so CedarLoom keeps no price table.",
     "repositories": ["CedarLoom/cedarloom"]
   },
   {
