@@ -178,10 +178,12 @@ export async function fetchCard(product: Product, programs: Products['programs']
   if (product.docs !== `${hub}${page}/`) throw new Error(`${name}: ${repo} serves no Pages site, so its docs are ${hub}${page}/, not ${product.docs}`);
   const tag = await newestTag(repo);
   const readme = await (await get(`https://raw.githubusercontent.com/${repo}/${tag}/README.md`)).text();
+  // The name Integrations and the footer use, with its program: Ponytail for Orca.
+  const title = product.main ? name : program ? `${product.label} for ${program}` : product.label;
   // The note under the title names the source; JSON quoting is valid YAML.
   const plugin = program ? `A plugin for [${program}](${programs[program]}). ` : '';
   const note = `${plugin}Built from the README of [${repo}](https://github.com/${repo}) at release [${tag}](https://github.com/${repo}/releases/tag/${tag}).`;
-  await save(join(generated, 'readmes', `${page}.md`), `---\ntitle: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(card.description)}\n---\n\n${withNote(readme, note)}`);
+  await save(join(generated, 'readmes', `${page}.md`), `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(card.description)}\n---\n\n${withNote(readme, note)}`);
   return {...card, page, tag};
 }
 
