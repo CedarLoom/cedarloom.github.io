@@ -46,7 +46,7 @@ export default function Integrations(): ReactNode {
                       <span className={styles.cardMeta}>
                         {name}
                         {status === 'experimental' && ' · Experimental'}
-                      </span>
+                      </span>{' '}
                       <span className={styles.cardText}>{description}</span>
                     </Link>
                   </li>

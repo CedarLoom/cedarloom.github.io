@@ -209,7 +209,7 @@ export default function Home(): ReactNode {
                     <Link href={`https://github.com/${repo}`} target="_self">
                       {repo}
                     </Link>
-                  </span>
+                  </span>{' '}
                   <span className={styles.cardText}>{description}</span>
                   {status === 'experimental' && (
                     <ul className={styles.tags}>
@@ -245,7 +245,7 @@ export default function Home(): ReactNode {
                         </Link>
                       </span>
                     ))}
-                  </span>
+                  </span>{' '}
                   <span className={styles.cardText}>{note}</span>
                 </div>
               </li>
