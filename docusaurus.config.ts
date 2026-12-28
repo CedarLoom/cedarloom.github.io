@@ -80,7 +80,7 @@ export default async (): Promise<Config> => {
       ],
       navbar: {
         title: 'CedarLoom',
-        logo: {alt: '', src: 'cedarloom-icon.svg'},
+        logo: {alt: '', src: 'cedarloom-icon.svg', srcDark: 'cedarloom-icon-dark.svg'},
         items: [
           {type: 'dropdown', label: 'Products', position: 'left', items: switcher},
           {label: 'Integrations', to: '/integrations/', position: 'left', activeBaseRegex: integrationPages},
