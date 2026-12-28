@@ -39,7 +39,7 @@ export default function Integrations(): ReactNode {
                 .filter((plugin) => plugin.program === program)
                 .map(({name, label, docs, moved, page, description, status}) => (
                   <li key={name} className={`${styles.card} ${styles.linked}`}>
-                    <Link {...(page && !moved ? {to: `/${page}/`} : {href: moved ?? docs, target: '_self'})} className={styles.cardBody}>
+                    <Link {...(page ? {to: `/${page}/`} : {href: moved ?? docs, target: '_self'})} className={styles.cardBody}>
                       <Heading as="h3" className={styles.cardTitle}>
                         {label}
                       </Heading>
