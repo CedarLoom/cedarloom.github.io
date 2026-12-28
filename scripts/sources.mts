@@ -13,7 +13,7 @@ import {setTimeout} from 'node:timers/promises';
 const brand = (file: string) => createRequire(import.meta.url).resolve(`@cedarloom/brand/${file}`);
 
 // The package files the site serves at its root: the favicon, the logos and the social card.
-const brandFiles = ['cedarloom-icon.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
+const brandFiles = ['cedarloom-icon.svg', 'cedarloom-icon-dark.svg', 'cedarloom-light.svg', 'cedarloom-dark.svg', 'cedarloom-light-1280x640.png'];
 
 // The hub's address. A product whose repository serves no GitHub Pages site has its docs here, at /<repository name>/.
 export const hub = 'https://cedarloom.github.io/';
@@ -23,7 +23,7 @@ export const hub = 'https://cedarloom.github.io/';
 // group. `moved` is where the docs are of a product that now ships inside another repository.
 type Entry = {name: string; repo: string; docs: string; status?: 'experimental'};
 type MainProduct = Entry & {main: true; line: string; menu?: string; program?: undefined};
-type OtherProduct = Entry & {main?: undefined; label: string; program?: string; moved?: string};
+type OtherProduct = Entry & {main?: undefined; label: string; program?: string; moved?: string; line?: string};
 export type Product = MainProduct | OtherProduct;
 export type Products = {programs: Record<string, string>; products: Product[]};
 // A product as the site shows it: with its repository's description and, when it has no docs site of its own, the page
@@ -162,8 +162,8 @@ export function searchSites(cards: Card[]): SearchSites {
 
 // The repository's description, and for a repository that serves no Pages site its README at its newest release, saved
 // as the page /<repository name>/. A product inside another product's repository has that one's description and docs
-// site, so its card says its own line, and /<name>/ redirects to its docs. One that moved there keeps the description of
-// its old repository, and /<name>/ redirects to where its docs are now.
+// site, so its card says its own line, and /<name>/ redirects to its docs. One that moved there says
+// its own line too, and /<name>/ redirects to where its docs are now.
 export async function fetchCard(product: Product, programs: Products['programs']): Promise<Card> {
   const {name, repo, program} = product;
   const moved = product.main ? undefined : product.moved;
@@ -174,7 +174,7 @@ export async function fetchCard(product: Product, programs: Products['programs']
   if (!hasOwnSite(product)) return {...product, description: product.main ? product.line : product.label};
   const meta: {description: string | null; has_pages: boolean; archived: boolean} = await (await api(`repos/${repo}`)).json();
   const card: Card = {...product, description: meta.description ?? ''};
-  if (moved) return card;
+  if (moved) return {...card, description: product.line ?? card.description};
   if (meta.archived) throw new Error(`${name}: ${repo} is archived, so products.json of @cedarloom/brand must drop it or say where it moved`);
   // Only an index on the hub's own origin is merged: its excerpts render as HTML here.
   if (await servesPages(repo, meta.has_pages)) return {...card, indexed: product.docs.startsWith(hub) && (await hasSearchIndex(product.docs))};
