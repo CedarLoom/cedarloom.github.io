@@ -12,20 +12,24 @@ export default function Integrations(): ReactNode {
   const programs = Object.entries(fields.programs).sort(([a], [b]) => a.localeCompare(b));
   const plugins = fields.products.flatMap((product) => (product.main ? [] : [product])).sort((a, b) => a.label.localeCompare(b.label));
   return (
-    <Layout title="Integrations" description="Plugins that bring CedarLoom and its tools into other programs.">
+    <Layout title="Integrations" description="Plugins for Orca and extensions of the CedarLoom app.">
       <main className={`container ${styles.main}`} data-pagefind-body>
         <section className={styles.section}>
           <Heading as="h1">Integrations</Heading>
           <p>
-            Integrations are plugins that bring CedarLoom and its tools into other programs. They are for{' '}
-            {programs.map(([name, url], i) => (
-              <span key={name}>
-                {i > 0 && ', '}
-                <Link href={url} target="_self">
-                  {name}
-                </Link>
-              </span>
-            ))}
+            Plugins for{' '}
+            <Link href={fields.programs.Orca} target="_self">
+              Orca
+            </Link>{' '}
+            and extensions of the{' '}
+            <Link href={fields.programs['CedarLoom app']} target="_self">
+              CedarLoom app
+            </Link>
+            , grouped by program. The extensions listed here ship with CedarLoom and are off until you turn them on. To
+            build your own, start with{' '}
+            <Link href="https://cedarloom.github.io/cedarloom/extensions/your-first-extension" target="_self">
+              Your first extension
+            </Link>
             .
           </p>
         </section>

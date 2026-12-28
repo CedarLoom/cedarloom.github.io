@@ -116,12 +116,6 @@
   line-height: var(--cl-type-small-line-height);
 }
 
-.cardText code {
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
 .tags {
   display: flex;
   flex-wrap: wrap;
