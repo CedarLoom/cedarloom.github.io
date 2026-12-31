@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cedarloom.github.io/sitemap.xml
+Sitemap: https://cedarloom.github.io/directory/sitemap.xml
+Sitemap: https://cedarloom.github.io/cedarloom/sitemap.xml
+Sitemap: https://cedarloom.github.io/vault/sitemap.xml
