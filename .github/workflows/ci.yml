@@ -28,6 +28,7 @@ jobs:
       # The CedarLoom brand package: MIT tokens, OFL fonts and the CedarLoom logos under LicenseRef-Brand, which no
       # SPDX allow-list names. Its owner is this organization.
       license-allow-packages: pkg:npm/%40cedarloom/brand
+      em-dash-emoji: true
   site:
     if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
