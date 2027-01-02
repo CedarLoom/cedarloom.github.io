@@ -13,7 +13,6 @@
 - Remove what your change replaces, with every reference to it. No shims, no fallbacks to old paths or formats, no commented-out code.
 - Keep the redirects of moved public URLs, such as `static/plugins/` and `static/orca/`.
 - Each workflow job gets the least `permissions` it needs.
-- No em dashes or emojis in tracked text. No check catches them here.
 
 ## Every change considers
 
